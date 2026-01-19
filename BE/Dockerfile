@@ -1,12 +1,20 @@
-# 1. 베이스 이미지 설정 (가벼운 버전 사용)
-FROM eclipse-temurin:17-jre-jammy
+# Use a Java 17 JDK base image
+FROM eclipse-temurin:17-jdk-jammy
 
-# 2. 작업 디렉토리 생성
+# Set the working directory
 WORKDIR /app
 
-# 3. 젠킨스에서 빌드 완료된 JAR 파일을 도커 안으로 복사
-# (./gradlew build 결과물이 BE/build/libs/ 아래에 생성됨을 이용)
-COPY build/libs/*.jar app.jar
+# Copy the entire project into the container
+COPY . .
 
-# 4. 실행 명령어
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# Grant execute permission to gradlew
+RUN chmod +x ./gradlew
+
+# Build the application using the Gradle wrapper
+RUN ./gradlew bootJar
+
+# Expose the application port
+EXPOSE 8080
+
+# Set the entry point to run the application
+ENTRYPOINT ["java", "-jar", "build/libs/*.jar"]
