@@ -1,6 +1,7 @@
-# Owner (점주 앱) v1.0.0
+# Owner (점주 앱) v1.0.1
 
 무인매장 관리 시스템 - 점주용 웹 애플리케이션
+
 
 ## 폴더 구조 (FSD)
 
@@ -39,6 +40,13 @@ src/
 │
 ├── features/                     # 사용자 액션, 비즈니스 로직
 │   ├── auth/                     # 로그인, 로그아웃, 회원가입
+│   │   ├── api/                  # TanStack Query
+│   │   ├── model/                # Zustand
+│   │   ├── ui/                   # 기능 전용 컴포넌트
+│   │   └── index.js              # public API
+│   │
+│   │   # 이하 features 동일 구조 적용
+│   │
 │   ├── store/                    # 점포 CRUD
 │   ├── notification/             # 알림 관리
 │   ├── voice-call/               # 음성 통화 (WebRTC)
