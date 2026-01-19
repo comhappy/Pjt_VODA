@@ -1,38 +1,12 @@
-# Stage 1: Build the application
-FROM eclipse-temurin:17-jdk-jammy as builder
-
-# Set the working directory
-WORKDIR /app
-
-# Copy the Gradle wrapper and build files
-COPY gradlew .
-COPY gradle ./gradle
-COPY build.gradle .
-COPY settings.gradle .
-
-# Grant execute permission to gradlew
-RUN chmod +x ./gradlew
-
-# Download dependencies (this layer will be cached)
-RUN ./gradlew dependencies
-
-# Copy the rest of the source code
-COPY src ./src
-
-# Build the application JAR
-RUN ./gradlew bootJar
-
-# Stage 2: Create the final, smaller image
+# 1. 베이스 이미지 설정 (가벼운 버전 사용)
 FROM eclipse-temurin:17-jre-jammy
 
-# Set the working directory
+# 2. 작업 디렉토리 생성
 WORKDIR /app
 
-# Copy the built JAR from the builder stage
-COPY --from=builder /app/build/libs/*.jar app.jar
+# 3. 젠킨스에서 빌드 완료된 JAR 파일을 도커 안으로 복사
+# (./gradlew build 결과물이 BE/build/libs/ 아래에 생성됨을 이용)
+COPY build/libs/*.jar app.jar
 
-# Expose the application port
-EXPOSE 8080
-
-# Set the entry point to run the application
+# 4. 실행 명령어
 ENTRYPOINT ["java", "-jar", "app.jar"]
