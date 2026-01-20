@@ -12,5 +12,5 @@ logging:
   config: classpath:logback-spring-local.xml
 
 openvidu:
-  url: ${OPENVIDU_URL}
-  secret: ${OPENVIDU_SECRET}
+  url: ${OPENVIDU_URL:http://localhost:4443}
+  secret: ${OPENVIDU_SECRET:MY_SECRET}
