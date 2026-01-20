@@ -1,10 +1,15 @@
 .timeline-page {
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
 }
 
 .timeline-content {
   margin-left: 256px;
   padding: 100px 40px 40px 40px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
 }
 
 .timeline-filters {
@@ -58,6 +63,15 @@
   gap: 0;
   position: relative;
   padding-left: 8px;
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 40px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.timeline-list::-webkit-scrollbar {
+  display: none;
 }
 
 .timeline-list::before {
