@@ -1,1 +1,1 @@
-export { default as RecordsPage } from './ui/RecordsPage'
+export { default as RecordsPage } from './RecordsPage'
