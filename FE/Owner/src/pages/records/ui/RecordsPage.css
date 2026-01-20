@@ -1,0 +1,63 @@
+.records-page {
+  height: 100vh;
+  overflow: hidden;
+  background-color: #F5F7FA;
+}
+
+.records-content {
+  margin-left: 256px;
+  margin-top: 76px;
+  padding: 30px;
+  height: calc(100vh - 76px);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.records-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.records-date-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid #E5E7EB;
+  background-color: #fff;
+  color: #666;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.records-date-range i {
+  color: #999;
+  font-size: 14px;
+}
+
+.records-date-range:hover {
+  border-color: #D1D5DB;
+  background-color: #F9FAFB;
+}
+
+.records-list {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.records-list::-webkit-scrollbar {
+  display: none;
+}
