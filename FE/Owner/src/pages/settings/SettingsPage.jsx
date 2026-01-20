@@ -35,15 +35,44 @@ function SettingsPage() {
           <div className="settings-tab-content">
             {activeTab === 'store' && (
               <div className="tab-panel">
-                {/* TODO: 점포 관리 + 서비스 설정 컨텐츠 */}
-                <p>일반 설정 (점포 관리 + 서비스 설정)</p>
+                {/* 점포 관리 섹션 */}
+                <section className="settings-section">
+                  <div className="section-header">
+                    <h2 className="section-title">점포 관리</h2>
+                  </div>
+                  <div className="store-cards">
+                    {/* TODO: 점포 카드 리스트 */}
+                  </div>
+                </section>
+
+                {/* 서비스 설정 섹션 */}
+                <section className="settings-section">
+                  <div className="section-header">
+                    <h2 className="section-title">서비스 설정</h2>
+                  </div>
+                  <div className="service-settings">
+                    {/* TODO: 인사 메시지, AI 민감도, 알림 토글 */}
+                  </div>
+                </section>
+
+                {/* 수정하기 버튼 */}
+                <div className="settings-actions">
+                  <button className="btn-save">수정하기</button>
+                </div>
               </div>
             )}
 
             {activeTab === 'camera' && (
               <div className="tab-panel">
-                {/* TODO: 카메라 관리 컨텐츠 */}
-                <p>카메라 관리</p>
+                {/* 카메라 관리 섹션 */}
+                <section className="settings-section">
+                  <div className="camera-tabs">
+                    {/* TODO: 카메라 탭 리스트 */}
+                  </div>
+                  <div className="camera-content">
+                    {/* TODO: 카메라 상세 정보 및 미리보기 */}
+                  </div>
+                </section>
               </div>
             )}
           </div>
