@@ -42,12 +42,3 @@
   display: none;
 }
 
-.timeline-list::before {
-  content: '';
-  position: absolute;
-  left: 13px;
-  top: 12px;
-  bottom: 12px;
-  width: 2px;
-  background-color: #E5E7EB;
-}
