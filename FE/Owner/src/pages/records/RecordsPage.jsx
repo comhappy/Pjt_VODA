@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import DatePicker from 'react-datepicker'
+import 'react-datepicker/dist/react-datepicker.css'
 import Header from '@/widgets/header/ui/Header'
 import Sidebar from '@/widgets/sidebar/ui/Sidebar'
 import { EventCard, FilterButtons } from '@/shared/ui'
@@ -6,8 +8,8 @@ import './RecordsPage.css'
 
 function RecordsPage() {
   const [activeFilter, setActiveFilter] = useState('all')
-  const [startDate, setStartDate] = useState('')
-  const [endDate, setEndDate] = useState('')
+  const [dateRange, setDateRange] = useState([null, null])
+  const [startDate, endDate] = dateRange
 
   // TODO: API 연동 후 사건 기록 데이터로 대체
   const records = [
@@ -66,8 +68,11 @@ function RecordsPage() {
       return records
     }
 
-    const start = startDate ? new Date(`${startDate}T00:00:00`) : null
-    const end = endDate ? new Date(`${endDate}T23:59:59`) : null
+    const start = startDate ? new Date(startDate) : null
+    const end = endDate ? new Date(endDate) : null
+    if (end) {
+      end.setHours(23, 59, 59, 999)
+    }
 
     return records.filter((record) => {
       if (!record.dateISO) {
@@ -120,23 +125,18 @@ function RecordsPage() {
           />
 
           <div className="records-date-range">
-            {/* TODO: DatePicker UI 라이브러리 연동 */}
-            <input
-              type="date"
-              className="records-date-input"
-              value={startDate}
-              onChange={(event) => setStartDate(event.target.value)}
-              max={endDate || undefined}
-              aria-label="Start date"
-            />
-            <span className="records-date-separator">~</span>
-            <input
-              type="date"
-              className="records-date-input"
-              value={endDate}
-              onChange={(event) => setEndDate(event.target.value)}
-              min={startDate || undefined}
-              aria-label="End date"
+            {/* TODO: Replace with API-driven default date range */}
+            <DatePicker
+              selectsRange
+              startDate={startDate}
+              endDate={endDate}
+              onChange={(range) => setDateRange(range)}
+              dateFormat="yyyy. M. d"
+              placeholderText="날짜 선택"
+              className="records-date-picker-input"
+              calendarClassName="records-date-picker-calendar"
+              popperClassName="records-date-picker-popper"
+              showPopperArrow={false}
             />
           </div>
         </div>
