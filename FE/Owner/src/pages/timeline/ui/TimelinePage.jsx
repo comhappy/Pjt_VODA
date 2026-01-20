@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Header from '@/widgets/header/ui/Header'
 import Sidebar from '@/widgets/sidebar/ui/Sidebar'
 import { TimelineBlock } from '@/widgets/timeline-block'
+import { FilterButtons } from '@/shared/ui'
 import './TimelinePage.css'
 
 function TimelinePage() {
@@ -80,17 +81,11 @@ function TimelinePage() {
       <Sidebar />
 
       <main className="timeline-content">
-        <div className="timeline-filters">
-          {filters.map((filter) => (
-            <button
-              key={filter.id}
-              className={`filter-btn ${activeFilter === filter.id ? 'active' : ''}`}
-              onClick={() => setActiveFilter(filter.id)}
-            >
-              {filter.label} <span className="filter-count">{filter.count}</span>
-            </button>
-          ))}
-        </div>
+        <FilterButtons
+          filters={filters}
+          activeFilter={activeFilter}
+          onFilterChange={setActiveFilter}
+        />
 
         <div className="timeline-date">2026.01.15</div>
 
