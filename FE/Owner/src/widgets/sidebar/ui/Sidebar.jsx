@@ -1,0 +1,55 @@
+import { NavLink } from 'react-router-dom'
+import './Sidebar.css'
+import profileImg from '@/assets/profile.png'
+
+function Sidebar() {
+  const menuItems = [
+    { path: '/dashboard', icon: 'fa-solid fa-house', label: '대시보드' },
+    { path: '/timeline', icon: 'fa-regular fa-chart-bar', label: '사건 타임라인' },
+    { path: '/records', icon: 'fa-regular fa-bell', label: '사건 기록' },
+    { path: '/settings', icon: 'fa-solid fa-gear', label: '설정' },
+  ]
+
+  return (
+    <aside className="sidebar">
+      <div className="sidebar-profile">
+        <div className="profile-avatar">
+          <img src={profileImg} alt="프로필" />
+        </div>
+        <div className="profile-info">
+          <span className="profile-name">홍길동</span>
+          <span className="profile-email">gildong@demo.com</span>
+        </div>
+      </div>
+
+      <nav className="sidebar-nav">
+        {menuItems.map((item) => (
+          <NavLink
+            key={item.path}
+            to={item.path}
+            className={({ isActive }) =>
+              `sidebar-nav-item ${isActive ? 'active' : ''}`
+            }
+          >
+            <i className={item.icon}></i>
+            <span>{item.label}</span>
+          </NavLink>
+        ))}
+      </nav>
+
+      <div className="sidebar-footer">
+        <button className="customer-call-btn">
+          <i className="fa-solid fa-microphone"></i>
+          <span>고객 호출</span>
+        </button>
+
+        <button className="logout-btn">
+          <i className="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>로그아웃</span>
+        </button>
+      </div>
+    </aside>
+  )
+}
+
+export default Sidebar
