@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Header } from '@/widgets/header';
 import { Sidebar } from '@/widgets/sidebar';
+import { CameraTab, CameraCard } from '@/shared/ui';
 import './DashboardPage.css';
 
 function DashboardPage() {
@@ -23,8 +24,6 @@ function DashboardPage() {
     {
       id: 2,
       name: '카메라2',
-      location: 'Main Entrance',
-      description: 'Building A - Front',
       status: '정상 작동 중',
       isOnline: true,
     },
@@ -44,42 +43,24 @@ function DashboardPage() {
         {/* 카메라 탭 */}
         <div className="camera-tabs">
           {tabs.map((tab) => (
-            <button
+            <CameraTab
               key={tab.id}
-              className={`camera-tab ${activeTab === tab.id ? 'active' : ''}`}
+              label={tab.label}
+              isActive={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
-            >
-              {tab.label}
-            </button>
+            />
           ))}
         </div>
 
         {/* 카메라 카드 목록 */}
         <div className="camera-grid">
           {filteredCameras.map((camera) => (
-            <div key={camera.id} className="camera-card">
-              <div className="camera-card-header">
-                <span className="camera-name">{camera.name}</span>
-                <div className="camera-status">
-                  <span className="status-text">{camera.status}</span>
-                  <span className={`status-dot ${camera.isOnline ? 'online' : 'offline'}`} />
-                </div>
-              </div>
-
-              <div className="camera-video">
-                {/* TODO: 실제 영상 스트리밍으로 교체 */}
-                <div className="video-placeholder">
-                  <span>영상 스트리밍 영역</span>
-                </div>
-              </div>
-
-              {camera.location && (
-                <div className="camera-info">
-                  <span className="camera-location">{camera.location}</span>
-                  <span className="camera-description">{camera.description}</span>
-                </div>
-              )}
-            </div>
+            <CameraCard
+              key={camera.id}
+              name={camera.name}
+              status={camera.status}
+              isOnline={camera.isOnline}
+            />
           ))}
         </div>
       </main>
