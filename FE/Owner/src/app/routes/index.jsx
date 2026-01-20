@@ -1,10 +1,11 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { DashboardPage } from '@/pages/dashboard';
 
 export function AppRoutes() {
   return (
     <Routes>
-      {/* TODO: 페이지 라우트 추가 */}
-      <Route path="/" element={<div>Home</div>} />
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      <Route path="/dashboard" element={<DashboardPage />} />
     </Routes>
   );
 }
