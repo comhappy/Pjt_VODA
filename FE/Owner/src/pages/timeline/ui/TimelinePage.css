@@ -1,12 +1,14 @@
 .timeline-page {
   height: 100vh;
   overflow: hidden;
+  background-color: #F5F7FA;
 }
 
 .timeline-content {
   margin-left: 256px;
-  padding: 100px 40px 40px 40px;
-  height: 100vh;
+  margin-top: 76px;
+  padding: 30px;
+  height: calc(100vh - 76px);
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -14,7 +16,7 @@
 
 /* FilterButtons 마진 조정 */
 .timeline-content .filter-buttons {
-  margin-top: 10px;
+  margin-top: 0;
   margin-bottom: 24px;
 }
 
