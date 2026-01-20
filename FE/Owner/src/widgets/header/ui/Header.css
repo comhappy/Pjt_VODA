@@ -7,10 +7,10 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 30px;
+  padding: 14px 27px;
   background-color: #fff;
   border-bottom: 1px solid #e5e5e5;
-  height: 85px;
+  height: 76px;
   box-sizing: border-box;
   z-index: 1000;
 }
@@ -22,12 +22,12 @@
 }
 
 .logo-icon {
-  font-size: 20px;
+  font-size: 18px;
   color: #4F46E5;
 }
 
 .logo-text {
-  font-size: 23px;
+  font-size: 20px;
   font-weight: 700;
   color: #111;
 }
@@ -35,36 +35,36 @@
 .header-right {
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 28px;
 }
 
 /* NotificationBell */
 .notification-bell {
   position: relative;
   cursor: pointer;
-  padding: 8px;
+  padding: 7px;
 }
 
 .bell-icon {
-  font-size: 24px;
+  font-size: 22px;
   color: #6177f5;
 }
 
 .notification-badge {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 3px;
+  right: 3px;
   background-color: #EF4444;
   color: #fff;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 600;
-  min-width: 16px;
-  height: 16px;
-  border-radius: 8px;
+  min-width: 14px;
+  height: 14px;
+  border-radius: 7px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 4px;
+  padding: 0 3px;
 }
 
 /* StoreSelector */
@@ -75,13 +75,13 @@
 .store-selector-btn {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 20px;
+  gap: 10px;
+  padding: 9px 18px;
   background-color: #F9FAFB;
   border: 1px solid #E5E7EB;
   border-radius: 50px;
   cursor: pointer;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   color: #111;
 }
@@ -92,7 +92,7 @@
 }
 
 .dropdown-arrow {
-  font-size: 10px;
+  font-size: 9px;
   color: #666;
 }
 
