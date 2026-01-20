@@ -7,6 +7,7 @@ import {
   ToggleSwitch,
   TimeSelector,
 } from '@/features/settings';
+import { CameraTab, CameraCard } from '@/shared/ui';
 import './SettingsPage.css';
 
 function SettingsPage() {
@@ -30,6 +31,13 @@ function SettingsPage() {
   // 시간 설정
   const [callStartTime, setCallStartTime] = useState('21:00');
   const [callEndTime, setCallEndTime] = useState('07:00');
+
+  // 카메라 설정
+  const [activeCameraTab, setActiveCameraTab] = useState(1);
+  const cameras = [
+    { id: 1, name: '카메라 1', status: '정상 작동 중', isOnline: true },
+    { id: 2, name: '카메라 2', status: '정상 작동 중', isOnline: true },
+  ];
 
   const tabs = [
     { id: 'store', label: '일반' },
@@ -169,11 +177,28 @@ function SettingsPage() {
               <div className="tab-panel">
                 {/* 카메라 관리 섹션 */}
                 <section className="settings-section">
-                  <div className="camera-tabs">
-                    {/* TODO: 카메라 탭 리스트 */}
+                  <div className="camera-tab-list">
+                    {cameras.map((camera) => (
+                      <CameraTab
+                        key={camera.id}
+                        label={camera.name}
+                        isActive={activeCameraTab === camera.id}
+                        onClick={() => setActiveCameraTab(camera.id)}
+                      />
+                    ))}
+                    <button className="camera-add-btn">+</button>
                   </div>
-                  <div className="camera-content">
-                    <p>카메라 관리 기능은 추후 구현 예정입니다.</p>
+                  <div className="camera-preview">
+                    {cameras
+                      .filter((cam) => cam.id === activeCameraTab)
+                      .map((camera) => (
+                        <CameraCard
+                          key={camera.id}
+                          name={camera.name}
+                          status={camera.status}
+                          isOnline={camera.isOnline}
+                        />
+                      ))}
                   </div>
                 </section>
               </div>
