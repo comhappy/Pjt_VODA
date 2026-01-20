@@ -33,19 +33,32 @@
   color: #666;
   font-size: 13px;
   font-weight: 500;
-  cursor: pointer;
+  cursor: default;
   transition: all 0.15s ease;
   white-space: nowrap;
-}
-
-.records-date-range i {
-  color: #999;
-  font-size: 14px;
 }
 
 .records-date-range:hover {
   border-color: #D1D5DB;
   background-color: #F9FAFB;
+}
+
+.records-date-input {
+  border: none;
+  background: transparent;
+  color: #666;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+}
+
+.records-date-input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+}
+
+.records-date-separator {
+  color: #999;
 }
 
 .records-list {
