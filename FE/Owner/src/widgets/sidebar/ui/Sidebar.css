@@ -1,6 +1,6 @@
 .sidebar {
   position: fixed;
-  top: 105px;
+  top: 100px;
   left: 20px;
   width: 216px;
   height: calc(100vh - 125px);
