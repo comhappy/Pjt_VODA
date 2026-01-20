@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    # RDS 엔드포인트를 주입받도록 수정
+    url: jdbc:postgresql://localhost:5432/${POSTGRES_DB_NAME}
+    # 마스터 사용자 이름과 암호를 주입받음
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+
+logging:
+  # 배포 환경에서는 local 설정 대신 prod용 설정을 고려해보세요.
+  config: classpath:logback-spring-local.xml
+
+openvidu:
+  url: ${OPENVIDU_URL}  # 변수가 없으면 이 주소를 사용함
+  secret: ${OPENVIDU_SECRET}
