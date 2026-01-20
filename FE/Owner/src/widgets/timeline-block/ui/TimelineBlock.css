@@ -1,0 +1,70 @@
+.timeline-item {
+  display: flex;
+  gap: 24px;
+  position: relative;
+}
+
+/* 각 아이템에서 세로선 그리기 */
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: #E5E7EB;
+}
+
+/* 첫 번째 아이템은 위쪽 선 숨기기 */
+.timeline-item:first-child::before {
+  top: 30px;
+}
+
+/* 마지막 아이템은 카드 끝까지 */
+.timeline-item:last-child::before {
+  bottom: 20px;
+}
+
+.timeline-time-section {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 24px;
+  min-width: 80px;
+}
+
+.time-indicator {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid;
+  background-color: #fff;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.time-indicator.danger {
+  border-color: #EF4444;
+  background-color: #EF4444;
+}
+
+.time-indicator.warning {
+  border-color: #6366F1;
+  background-color: #fff;
+}
+
+.time-indicator.normal {
+  border-color: #9CA3AF;
+  background-color: #fff;
+}
+
+.time-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111;
+}
+
+/* TimelineBlock 내 EventCard 마진 조정 */
+.timeline-item .event-card {
+  margin: 20px 0;
+}
