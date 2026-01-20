@@ -1,16 +1,11 @@
+import { useState } from 'react'
 import Header from '@/widgets/header/ui/Header'
 import Sidebar from '@/widgets/sidebar/ui/Sidebar'
 import { TimelineBlock } from '@/widgets/timeline-block'
 import './TimelinePage.css'
 
 function TimelinePage() {
-  // TODO: API에서 타임라인 데이터 받아오기
-  const filters = [
-    { id: 'all', label: '전체', count: 200, active: true },
-    { id: 'theft', label: '절도 의심', count: 2, active: false },
-    { id: 'longstay', label: '장기거주', count: 3, active: false },
-    { id: 'normal', label: '일반', count: 195, active: false },
-  ]
+  const [activeFilter, setActiveFilter] = useState('all')
 
   // TODO: API에서 이벤트 데이터 받아오기
   const timelineEvents = [
@@ -27,7 +22,7 @@ function TimelinePage() {
     {
       id: 2,
       time: '11:30',
-      type: 'normal',
+      type: 'theft',
       title: '절도 의심',
       score: 50,
       path: '입구 → 1번 진열대 → 2번 진열대 → 1번 진열대',
@@ -38,7 +33,7 @@ function TimelinePage() {
       id: 3,
       time: '12:30',
       type: 'normal',
-      title: '절도 의심',
+      title: '일반',
       score: 20,
       path: '입구 → 1번 진열대 → 2번 진열대 → 1번 진열대',
       duration: '45분',
@@ -57,14 +52,27 @@ function TimelinePage() {
     {
       id: 5,
       time: '15:45',
-      type: 'missing',
-      title: '실종자',
+      type: 'longstay',
+      title: '장기거주',
       score: 85,
       path: '입구 → 2번 진열대 → 휴게공간',
       duration: '30분',
       thumbnail: null,
     },
   ]
+
+  // 필터 목록 (카운트는 실제 데이터 기반으로 계산)
+  const filters = [
+    { id: 'all', label: '전체', count: timelineEvents.length },
+    { id: 'theft', label: '절도 의심', count: timelineEvents.filter(e => e.type === 'theft').length },
+    { id: 'longstay', label: '장기거주', count: timelineEvents.filter(e => e.type === 'longstay').length },
+    { id: 'normal', label: '일반', count: timelineEvents.filter(e => e.type === 'normal').length },
+  ]
+
+  // 필터링된 이벤트
+  const filteredEvents = activeFilter === 'all'
+    ? timelineEvents
+    : timelineEvents.filter(event => event.type === activeFilter)
 
   return (
     <div className="timeline-page">
@@ -76,7 +84,8 @@ function TimelinePage() {
           {filters.map((filter) => (
             <button
               key={filter.id}
-              className={`filter-btn ${filter.active ? 'active' : ''}`}
+              className={`filter-btn ${activeFilter === filter.id ? 'active' : ''}`}
+              onClick={() => setActiveFilter(filter.id)}
             >
               {filter.label} <span className="filter-count">{filter.count}</span>
             </button>
@@ -86,7 +95,7 @@ function TimelinePage() {
         <div className="timeline-date">2026.01.15</div>
 
         <div className="timeline-list">
-          {timelineEvents.map((event) => (
+          {filteredEvents.map((event) => (
             <TimelineBlock key={event.id} event={event} />
           ))}
         </div>
