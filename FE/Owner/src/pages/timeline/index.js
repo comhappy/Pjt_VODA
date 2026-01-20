@@ -1,1 +1,1 @@
-export { default as TimelinePage } from './ui/TimelinePage'
+export { default as TimelinePage } from './TimelinePage'
