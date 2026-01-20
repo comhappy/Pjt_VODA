@@ -1,15 +1,60 @@
 import { useState } from 'react';
 import Header from '@/widgets/header/ui/Header';
 import Sidebar from '@/widgets/sidebar/ui/Sidebar';
+import {
+  StoreCard,
+  MessageInput,
+  ToggleSwitch,
+  TimeSelector,
+} from '@/features/settings';
 import './SettingsPage.css';
 
 function SettingsPage() {
   const [activeTab, setActiveTab] = useState('store');
 
+  // 점포 목록 (임시 데이터 - 나중에 API 연동)
+  const [stores, setStores] = useState([
+    { id: 1, name: '강남점', address: '강남구 테헤란로 123' },
+    { id: 2, name: '홍대점', address: '마포구 홍익로 456' },
+  ]);
+
+  // 메시지 설정
+  const [greeting, setGreeting] = useState('어서오세요 고객님!');
+  const [suspiciousMessage, setSuspiciousMessage] = useState('');
+  const [longStayMessage, setLongStayMessage] = useState('');
+
+  // 토글 설정
+  const [isCallEnabled, setIsCallEnabled] = useState(true);
+  const [isAlarmEnabled, setIsAlarmEnabled] = useState(true);
+
+  // 시간 설정
+  const [callStartTime, setCallStartTime] = useState('21:00');
+  const [callEndTime, setCallEndTime] = useState('07:00');
+
   const tabs = [
     { id: 'store', label: '일반' },
     { id: 'camera', label: '카메라' },
   ];
+
+  const handleDeleteStore = (storeId) => {
+    if (window.confirm('정말 삭제하시겠습니까?')) {
+      setStores(stores.filter((store) => store.id !== storeId));
+    }
+  };
+
+  const handleSave = () => {
+    // TODO: API 연동
+    console.log('저장:', {
+      stores,
+      greeting,
+      suspiciousMessage,
+      longStayMessage,
+      isCallEnabled,
+      isAlarmEnabled,
+      callStartTime,
+      callEndTime,
+    });
+  };
 
   return (
     <div className="settings-page">
@@ -37,27 +82,85 @@ function SettingsPage() {
               <div className="tab-panel">
                 {/* 점포 관리 섹션 */}
                 <section className="settings-section">
-                  <div className="section-header">
-                    <h2 className="section-title">점포 관리</h2>
-                  </div>
+                  <h2 className="section-title">점포</h2>
                   <div className="store-cards">
-                    {/* TODO: 점포 카드 리스트 */}
+                    {stores.map((store) => (
+                      <StoreCard
+                        key={store.id}
+                        name={store.name}
+                        address={store.address}
+                        onDelete={() => handleDeleteStore(store.id)}
+                      />
+                    ))}
+                    <button className="store-add-btn">+</button>
                   </div>
                 </section>
 
-                {/* 서비스 설정 섹션 */}
+                {/* 메시지 설정 섹션 */}
                 <section className="settings-section">
-                  <div className="section-header">
-                    <h2 className="section-title">서비스 설정</h2>
+                  <h2 className="section-title">메시지 설정</h2>
+                  <div className="message-settings">
+                    <MessageInput
+                      label="인사"
+                      value={greeting}
+                      onChange={setGreeting}
+                      placeholder="어서오세요 고객님!"
+                    />
+                    <MessageInput
+                      label="의상행동"
+                      value={suspiciousMessage}
+                      onChange={setSuspiciousMessage}
+                      placeholder="의심 행동 감지 시 표시할 메시지"
+                    />
+                    <MessageInput
+                      label="장기 거주"
+                      value={longStayMessage}
+                      onChange={setLongStayMessage}
+                      placeholder="장기 체류 감지 시 표시할 메시지"
+                    />
                   </div>
-                  <div className="service-settings">
-                    {/* TODO: 인사 메시지, AI 민감도, 알림 토글 */}
+                </section>
+
+                {/* 고객 호출 설정 */}
+                <section className="settings-section">
+                  <div className="toggle-row">
+                    <ToggleSwitch
+                      label="고객 호출 활성화"
+                      checked={isCallEnabled}
+                      onChange={setIsCallEnabled}
+                    />
+                    {isCallEnabled && (
+                      <TimeSelector
+                        label=""
+                        startTime={callStartTime}
+                        endTime={callEndTime}
+                        onStartChange={setCallStartTime}
+                        onEndChange={setCallEndTime}
+                      />
+                    )}
                   </div>
+                  <p className="settings-description">
+                    활성화된 시간대에 키오스크를 통해 고객이 점주에게 통화를 요청할 수 있습니다.
+                  </p>
+                </section>
+
+                {/* 실시간 알림 설정 */}
+                <section className="settings-section">
+                  <ToggleSwitch
+                    label="실시간 알림 발송"
+                    checked={isAlarmEnabled}
+                    onChange={setIsAlarmEnabled}
+                  />
+                  <p className="settings-description">
+                    절도 의심 이벤트 발생 시 실시간으로 알림을 받습니다.
+                  </p>
                 </section>
 
                 {/* 수정하기 버튼 */}
                 <div className="settings-actions">
-                  <button className="btn-save">수정하기</button>
+                  <button className="btn-save" onClick={handleSave}>
+                    수정하기
+                  </button>
                 </div>
               </div>
             )}
@@ -70,7 +173,7 @@ function SettingsPage() {
                     {/* TODO: 카메라 탭 리스트 */}
                   </div>
                   <div className="camera-content">
-                    {/* TODO: 카메라 상세 정보 및 미리보기 */}
+                    <p>카메라 관리 기능은 추후 구현 예정입니다.</p>
                   </div>
                 </section>
               </div>
