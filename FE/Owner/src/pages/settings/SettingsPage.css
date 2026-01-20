@@ -1,0 +1,168 @@
+.settings-page {
+  min-height: 100vh;
+}
+
+.settings-content {
+  margin-left: 256px;
+  margin-top: 76px;
+  padding: 30px;
+  min-height: calc(100vh - 76px);
+}
+
+.settings-container {
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 800px;
+}
+
+/* 서브 탭 네비게이션 */
+.settings-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid #e5e5e5;
+  padding-bottom: 0;
+}
+
+.settings-tab {
+  padding: 12px 20px;
+  border: none;
+  background: none;
+  color: #666;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.15s ease;
+}
+
+.settings-tab:hover {
+  color: #111;
+}
+
+.settings-tab.active {
+  color: #111;
+  font-weight: 600;
+}
+
+.settings-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: #6366f1;
+}
+
+/* 탭 컨텐츠 */
+.settings-tab-content {
+  min-height: 400px;
+}
+
+.tab-panel {
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 섹션 스타일 */
+.settings-section {
+  margin-bottom: 32px;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 16px 0;
+}
+
+/* 점포 카드 영역 */
+.store-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.store-add-btn {
+  width: 40px;
+  height: 40px;
+  border: 2px dashed #d0d0d0;
+  border-radius: 8px;
+  background: none;
+  color: #999;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.store-add-btn:hover {
+  border-color: #6366f1;
+  color: #6366f1;
+}
+
+/* 메시지 설정 영역 */
+.message-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* 토글 행 */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+/* 설명 텍스트 */
+.settings-description {
+  margin: 8px 0 0 0;
+  font-size: 12px;
+  color: #888;
+}
+
+/* 수정하기 버튼 */
+.settings-actions {
+  margin-top: 40px;
+  display: flex;
+  justify-content: center;
+}
+
+.btn-save {
+  padding: 12px 80px;
+  background-color: #6366f1;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-save:hover {
+  background-color: #4f46e5;
+}
+
+/* 카메라 탭 영역 */
+.camera-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.camera-content {
+  min-height: 300px;
+  color: #666;
+}

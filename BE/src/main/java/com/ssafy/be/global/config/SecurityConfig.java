@@ -25,6 +25,7 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 // 3. 모든 요청에 대해 인증 없이 허용 (401 에러 해결)
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/ws/**", "/ws-stomp/**").permitAll()
                         .anyRequest().permitAll()
                 );
 
