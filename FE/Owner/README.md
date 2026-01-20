@@ -1,4 +1,4 @@
-# Owner (점주 앱) v1.0.1
+# Owner (점주 앱) v1.0.2
 
 무인매장 관리 시스템 - 점주용 웹 애플리케이션
 
@@ -9,7 +9,8 @@
 src/
 ├── app/                          # 앱 초기화, 프로바이더, 라우터
 │   ├── providers/
-│   │   ├── RouterProvider.jsx
+│   │   ├── QueryProvider.jsx     # TanStack Query
+│   │   ├── RouterProvider.jsx    # React Router
 │   │   └── index.js
 │   ├── routes/
 │   │   └── index.jsx
