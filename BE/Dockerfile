@@ -13,8 +13,9 @@ RUN chmod +x ./gradlew
 # Build the application using the Gradle wrapper
 RUN ./gradlew bootJar
 
+RUN cp build/libs/*.jar app.jar
 # Expose the application port
 EXPOSE 8080
 
 # Set the entry point to run the application
-ENTRYPOINT ["java", "-jar", "build/libs/*.jar"]
+ENTRYPOINT ["java", "-jar", "app.jar"]
