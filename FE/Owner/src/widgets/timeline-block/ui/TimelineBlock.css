@@ -46,11 +46,11 @@
 .timeline-card {
   flex: 1;
   display: flex;
-  gap: 20px;
-  padding: 20px;
+  gap: 24px;
+  padding: 24px;
   background-color: #fff;
-  border-radius: 12px;
-  margin: 8px 0;
+  border-radius: 5px;
+  margin: 20px 0;
   cursor: pointer;
   transition: box-shadow 0.15s ease;
 }
@@ -60,9 +60,9 @@
 }
 
 .card-thumbnail {
-  width: 100px;
-  height: 80px;
-  border-radius: 8px;
+  width: 110px;
+  height: 110px;
+  border-radius: 2px;
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -83,7 +83,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .card-header {
@@ -95,7 +95,7 @@
 .event-title {
   font-size: 15px;
   font-weight: 600;
-  color: #6366F1;
+  color: #d85252;
 }
 
 .event-separator {
@@ -104,7 +104,7 @@
 
 .event-score {
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 600;
   color: #111;
 }
 
@@ -130,4 +130,5 @@
 
 .card-duration i {
   font-size: 12px;
+  margin-top: 3px;
 }

@@ -10,6 +10,7 @@
 .timeline-filters {
   display: flex;
   gap: 12px;
+  margin-top: 10px;
   margin-bottom: 24px;
 }
 
@@ -17,10 +18,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 16px;
+  padding: 8px 17px;
   border: 1px solid #E5E7EB;
   border-radius: 20px;
-  background-color: #fff;
+  background-color: #fdfdfd;
   color: #666;
   font-size: 13px;
   font-weight: 500;
@@ -40,6 +41,7 @@
 }
 
 .filter-count {
+  margin-top: 3px;
   font-weight: 600;
 }
 

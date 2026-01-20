@@ -9,7 +9,6 @@ function TimelinePage() {
     { id: 'all', label: '전체', count: 200, active: true },
     { id: 'theft', label: '절도 의심', count: 2, active: false },
     { id: 'longstay', label: '장기거주', count: 3, active: false },
-    { id: 'missing', label: '실종자', count: 1, active: false },
     { id: 'normal', label: '일반', count: 195, active: false },
   ]
 
@@ -43,6 +42,26 @@ function TimelinePage() {
       score: 20,
       path: '입구 → 1번 진열대 → 2번 진열대 → 1번 진열대',
       duration: '45분',
+      thumbnail: null,
+    },
+    {
+      id: 4,
+      time: '14:15',
+      type: 'longstay',
+      title: '장기거주',
+      score: 65,
+      path: '입구 → 3번 진열대 → 계산대 앞',
+      duration: '1시간 20분',
+      thumbnail: null,
+    },
+    {
+      id: 5,
+      time: '15:45',
+      type: 'missing',
+      title: '실종자',
+      score: 85,
+      path: '입구 → 2번 진열대 → 휴게공간',
+      duration: '30분',
       thumbnail: null,
     },
   ]
