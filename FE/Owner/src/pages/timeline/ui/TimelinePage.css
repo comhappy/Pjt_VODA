@@ -1,0 +1,53 @@
+.timeline-page {
+  height: 100vh;
+  overflow: hidden;
+}
+
+.timeline-content {
+  margin-left: 256px;
+  padding: 100px 40px 40px 40px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+/* FilterButtons 마진 조정 */
+.timeline-content .filter-buttons {
+  margin-top: 10px;
+  margin-bottom: 24px;
+}
+
+.timeline-date {
+  font-size: 14px;
+  color: #999;
+  margin-bottom: 20px;
+  padding-left: 8px;
+}
+
+.timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+  padding-left: 8px;
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 40px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.timeline-list::-webkit-scrollbar {
+  display: none;
+}
+
+.timeline-list::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  background-color: #E5E7EB;
+}

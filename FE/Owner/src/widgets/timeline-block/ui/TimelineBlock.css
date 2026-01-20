@@ -1,0 +1,49 @@
+.timeline-item {
+  display: flex;
+  gap: 24px;
+  position: relative;
+}
+
+.timeline-time-section {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 24px;
+  min-width: 80px;
+}
+
+.time-indicator {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid;
+  background-color: #fff;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.time-indicator.danger {
+  border-color: #EF4444;
+  background-color: #EF4444;
+}
+
+.time-indicator.warning {
+  border-color: #6366F1;
+  background-color: #fff;
+}
+
+.time-indicator.normal {
+  border-color: #9CA3AF;
+  background-color: #fff;
+}
+
+.time-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111;
+}
+
+/* TimelineBlock 내 EventCard 마진 조정 */
+.timeline-item .event-card {
+  margin: 20px 0;
+}
