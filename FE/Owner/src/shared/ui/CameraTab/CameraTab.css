@@ -1,0 +1,22 @@
+.camera-tab-btn {
+  padding: 8px 16px;
+  border: 1px solid #e0e0e0;
+  border-radius: 20px;
+  background-color: #fff;
+  color: #666;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.camera-tab-btn:hover {
+  border-color: #6366f1;
+  color: #6366f1;
+}
+
+.camera-tab-btn.active {
+  background-color: #6366f1;
+  border-color: #6366f1;
+  color: #fff;
+}
