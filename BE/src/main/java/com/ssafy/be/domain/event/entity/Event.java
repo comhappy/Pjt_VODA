@@ -9,37 +9,40 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
+@Table(name = "events") // 예약어 방지
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Event extends BaseEntity {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long eventId;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @Column(name = "event_id")
+  private Long eventId;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private EventCategory category = EventCategory.NORMAL;
+  @Enumerated(EnumType.STRING)
+  @Column(name = "category", nullable = false)
+  private EventCategory category = EventCategory.NORMAL;
 
-    @Column(nullable = false, length = 500)
-    private String aiMessage;
+  @Column(name = "ai_message", nullable = false, length = 500)
+  private String aiMessage;
 
-    @Column(nullable = false)
-    private int aiScore;
+  @Column(name = "ai_score", nullable = false)
+  private int aiScore;
 
-    @Column(nullable = false)
-    private int startOffset;
+  @Column(name = "start_offset", nullable = false)
+  private int startOffset;
 
-    @Column(nullable = false)
-    private int endOffset;
+  @Column(name = "end_offset", nullable = false)
+  private int endOffset;
 
-    private String thumbnailUrl;
+  @Column(name = "thumbnail_url")
+  private String thumbnailUrl;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "storeId", nullable = false)
-    private Store store;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "store_id", nullable = false)
+  private Store store;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "videoId", nullable = false)
-    private Video video;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "video_id", nullable = false)
+  private Video video;
 }

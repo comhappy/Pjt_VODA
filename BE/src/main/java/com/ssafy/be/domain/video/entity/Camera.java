@@ -8,18 +8,20 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
+@Table(name = "cameras")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Camera extends BaseEntity {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long cameraId;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @Column(name = "camera_id")
+  private Long cameraId;
 
-    @Column(nullable = false, length = 50)
-    private String cameraName;
+  @Column(name = "camera_name", nullable = false, length = 50)
+  private String cameraName;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "storeId", nullable = false)
-    private Store store;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "store_id", nullable = false)
+  private Store store;
 }
