@@ -11,7 +11,6 @@ import com.ssafy.be.global.common.template.ResTemplate;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -38,7 +37,7 @@ public class AuthController {
     return ResTemplate.success(HttpStatus.OK, "로그인 성공", response);
   }
 
-  @DeleteMapping("/logout")
+  @PostMapping("/logout")
   public ResTemplate<Void> logout(@RequestBody @Valid LogoutRequest request) {
     authService.logout(request.getEmail());
     return ResTemplate.success(HttpStatus.OK, "로그아웃 성공");
