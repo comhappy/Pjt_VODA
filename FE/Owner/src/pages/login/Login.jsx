@@ -50,7 +50,7 @@ const Login = () => {
   }
 
   return (
-    <div className="page-wrapper">
+    <div className="login-page page-wrapper">
       <div className="main-container">
 
         {/* 좌측 이미지 섹션 */}
