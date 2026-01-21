@@ -20,9 +20,9 @@ public class AuthController {
   private final AuthService authService;
 
   @PostMapping("/signup")
-  public ResTemplate<String> signup(@RequestBody @Valid SignupRequest request) {
+  public ResTemplate<SignupResponse> signup(@RequestBody @Valid SignupRequest request) {
     SignupResponse response = authService.signup(request);
-    return ResTemplate.success(HttpStatus.OK, "회원가입 성공", response)
+    return ResTemplate.success(HttpStatus.OK, "회원가입 성공", response);
   }
 
 
