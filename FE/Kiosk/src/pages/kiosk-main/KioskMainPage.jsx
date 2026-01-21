@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
-import KioskLogo from '../../assets/KioskLogo.png';
-import KioskMain from '../../assets/KioskMain.png';
-import { CallButton } from '../../widgets/call-button';
+import KioskLogo from '@/assets/KioskLogo.png';
+import KioskMain from '@/assets/KioskMain.png';
+import { CallButton } from '@/widgets/call-button';
 import styles from './KioskMainPage.module.css';
 
 export function KioskMainPage() {
