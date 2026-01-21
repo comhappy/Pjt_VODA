@@ -1,0 +1,80 @@
+.call-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 20px;
+}
+
+.control-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.control-btn:active {
+  transform: scale(0.95);
+}
+
+/* 마이크 버튼 */
+.mic-btn {
+  background-color: #6b7280;
+  color: #fff;
+}
+
+.mic-btn:hover {
+  background-color: #4b5563;
+}
+
+.mic-btn.muted {
+  background-color: #ef4444;
+}
+
+.mic-btn.muted:hover {
+  background-color: #dc2626;
+}
+
+/* 통화 종료 버튼 */
+.end-call-btn {
+  background-color: #ef4444;
+  color: #fff;
+}
+
+.end-call-btn:hover {
+  background-color: #dc2626;
+}
+
+/* 비디오 버튼 */
+.video-btn {
+  background-color: #6366f1;
+  color: #fff;
+}
+
+.video-btn:hover {
+  background-color: #4f46e5;
+}
+
+/* 반응형 */
+@media (max-width: 768px) {
+  .call-controls {
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .control-btn {
+    width: 48px;
+    height: 48px;
+  }
+
+  .control-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+}
