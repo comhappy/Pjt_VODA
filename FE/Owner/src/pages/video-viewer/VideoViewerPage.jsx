@@ -3,8 +3,7 @@ import { useParams } from 'react-router-dom';
 import { Header } from '@/widgets/header';
 import { Sidebar } from '@/widgets/sidebar';
 import { CameraTab } from '@/shared/ui';
-// TODO: video-player import 경로 수정 필요 (현재 ff/video-player)
-// import { VideoPlayer } from '@/widgets/video-player';
+import { VideoPlayer } from '@/widgets/video-player';
 import './VideoViewerPage.css';
 
 function VideoViewerPage() {
@@ -145,11 +144,10 @@ function VideoViewerPage() {
                     </div>
                   </div>
 
-                  {/* TODO: VideoPlayer 컴포넌트 통합 */}
-                  <div className="video-placeholder">
-                    <p>VideoPlayer 위젯</p>
-                    <p className="video-url">{camera.videoUrl}</p>
-                  </div>
+                  <VideoPlayer
+                    src={camera.videoUrl}
+                    timePoints={camera.timePoints}
+                  />
                 </div>
               ))}
             </div>
@@ -168,11 +166,10 @@ function VideoViewerPage() {
                   </div>
                 </div>
 
-                {/* TODO: VideoPlayer 컴포넌트 통합 */}
-                <div className="video-placeholder">
-                  <p>VideoPlayer 위젯</p>
-                  <p className="video-url">{currentCamera.videoUrl}</p>
-                </div>
+                <VideoPlayer
+                  src={currentCamera.videoUrl}
+                  timePoints={currentCamera.timePoints}
+                />
 
                 {/* 다운로드 버튼 */}
                 <div className="video-actions">
