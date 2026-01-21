@@ -38,8 +38,7 @@ public class SecurityConfig {
         // 3. 모든 요청에 대해 인증 없이 허용 (401 에러 해결)
         .authorizeHttpRequests(auth -> auth
             .requestMatchers("/auth/**","/ws/**", "/ws-stomp/**").permitAll()
-            .anyRequest().permitAll()
-            // TODO: 나중에 .anyRequest().authenticated() 로 바꾸기!!
+            .anyRequest().authenticated()
         )
         // 4. JWT 필터를 UsernamePasswordAuthenticationFilter 앞에 배치
         .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
