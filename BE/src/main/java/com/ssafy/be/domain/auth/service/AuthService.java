@@ -105,4 +105,21 @@ public class AuthService {
     // 2. 리프레시 토큰 삭제 (null로 초기화)
     user.updateRefreshToken(null);
   }
+
+  /**
+   * 이메일 중복 여부를 검사합니다.
+   * <p>
+   * 입력된 이메일이 이미 가입되어 있다면 예외를 발생시키고,
+   * 가입 가능한 이메일이라면 아무 동작도 수행하지 않습니다.
+   * </p>
+   *
+   * @param email 검사할 이메일 주소
+   * @throws EmailDuplicateException 이미 존재하는 이메일일 경우 (409 Conflict)
+   */
+  @Transactional(readOnly = true)
+  public void checkEmail(String email) {
+    if (userRepository.existsByEmail(email)) {
+      throw new EmailDuplicateException();
+    }
+  }
 }

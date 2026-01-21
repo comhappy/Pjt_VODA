@@ -9,9 +9,11 @@ import com.ssafy.be.global.common.template.ResTemplate;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -37,5 +39,11 @@ public class AuthController {
   public ResTemplate<Void> logout(@RequestBody @Valid LogoutRequest request) {
     authService.logout(request.getEmail());
     return ResTemplate.success(HttpStatus.OK, "로그아웃 성공");
+  }
+
+  @GetMapping("/check-email")
+  public ResTemplate<Void> checkEmail(@RequestParam String email) {
+    authService.checkEmail(email);
+    return ResTemplate.success(HttpStatus.OK, "사용 가능한 이메일입니다.");
   }
 }
