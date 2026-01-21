@@ -1,5 +1,6 @@
 package com.ssafy.be.domain.store.entity;
 
+import com.ssafy.be.domain.product.entity.Product;
 import com.ssafy.be.global.common.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
