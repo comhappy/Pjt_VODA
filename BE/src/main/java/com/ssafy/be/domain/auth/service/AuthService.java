@@ -12,6 +12,7 @@ import com.ssafy.be.domain.auth.exception.PasswordMismatchException;
 import com.ssafy.be.domain.auth.exception.UserNotFoundException;
 import com.ssafy.be.domain.user.repository.UserRepository;
 import com.ssafy.be.global.error.exception.NotFoundGroupException;
+import com.ssafy.be.global.jwt.JwtTokenProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,7 @@ public class AuthService {
 
   private final UserRepository userRepository;
   private final BCryptPasswordEncoder passwordEncoder;
+  private final JwtTokenProvider jwtTokenProvider;
 
   /**
    * 점주 회원가입을 처리합니다.
@@ -48,10 +50,10 @@ public class AuthService {
     User user = request.toEntity(encodedPassword);
     User savedUser = userRepository.save(user);
 
-    String accessToken = "dummy_access_token";
-    String refreshToken = "dummy_refresh_token";
+    String accessToken = jwtTokenProvider.createAccessToken(savedUser.getEmail());
+    String refreshToken = jwtTokenProvider.createRefreshToken();
 
-    user.updateRefreshToken(refreshToken);
+    savedUser.updateRefreshToken(refreshToken);
 
     return SignupResponse.of(savedUser, accessToken, refreshToken);
   }
@@ -67,6 +69,7 @@ public class AuthService {
    * @throws NotFoundGroupException 가입되지 않은 이메일로 요청할 경우 발생 (404 Not Found)
    * @throws PasswordMismatchException     비밀번호가 일치하지 않을 경우 발생 (401 Unauthorized)
    */
+  @Transactional
   public SignupResponse login(LoginRequest request) {
     // 1. 이메일로 사용자 찾기
     User user = userRepository.findByEmail(request.getEmail())
@@ -78,8 +81,8 @@ public class AuthService {
     }
 
     // 3. 토큰 생성 (더미)
-    String accessToken = "dummy_access_token_login";
-    String refreshToken = "dummy_refresh_token_login";
+    String accessToken = jwtTokenProvider.createAccessToken(user.getEmail());
+    String refreshToken = jwtTokenProvider.createRefreshToken();
 
     user.updateRefreshToken(refreshToken);
 
@@ -137,15 +140,18 @@ public class AuthService {
    */
   @Transactional
   public TokenRefreshResponse reissue(TokenRefreshRequest request) {
-    // 1. 리프레시 토큰으로 유저 찾기 (DB에 있는 토큰인지 검증)
+
+    // 1. 토큰 자체의 유효성 검사
+    String refreshToken = request.getRefreshToken();
+    jwtTokenProvider.validateToken(refreshToken);
+
+    // 2. DB에 있는 토큰인지 검증 (RTR)
     User user = userRepository.findByRefreshToken(request.getRefreshToken())
         .orElseThrow(() -> new InvalidTokenException());
 
-    // 2. 새 토큰 생성 (더미 데이터 -> 나중에 JWT 로직으로 교체)
-    String newAccessToken = "new_dummy_access_token_" + System.currentTimeMillis();
-    String newRefreshToken = "new_dummy_refresh_token_" + System.currentTimeMillis();
-
-    // 3. DB에 저장된 토큰도 새 걸로 교체
+    // 3. 새 토큰 생성 및 저장
+    String newAccessToken = jwtTokenProvider.createAccessToken(user.getEmail());
+    String newRefreshToken = jwtTokenProvider.createRefreshToken();
     user.updateRefreshToken(newRefreshToken);
 
     // 4. 응답 반환

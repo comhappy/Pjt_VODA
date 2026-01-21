@@ -20,6 +20,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
   private final JwtTokenProvider jwtTokenProvider;
 
+  // /auth 로 시작하는 요청은 필터를 거치지 않고 바로 통과
+  @Override
+  protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
+    String path = request.getRequestURI();
+    return path.startsWith("/auth/");
+  }
+
 
   @Override
   protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
