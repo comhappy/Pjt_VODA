@@ -6,7 +6,9 @@ import {
   MessageInput,
   ToggleSwitch,
   TimeSelector,
+  CameraNameEditModal,
 } from '@/features/settings';
+import { CameraTab, CameraCard } from '@/shared/ui';
 import './SettingsPage.css';
 
 function SettingsPage() {
@@ -31,6 +33,17 @@ function SettingsPage() {
   const [callStartTime, setCallStartTime] = useState('21:00');
   const [callEndTime, setCallEndTime] = useState('07:00');
 
+  // 카메라 설정
+  const [activeCameraTab, setActiveCameraTab] = useState(1);
+  const [cameras, setCameras] = useState([
+    { id: 1, name: '카메라 1', status: '정상 작동 중', isOnline: true },
+    { id: 2, name: '카메라 2', status: '정상 작동 중', isOnline: true },
+  ]);
+
+  // 카메라 이름 변경 모달
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingCameraId, setEditingCameraId] = useState(null);
+
   const tabs = [
     { id: 'store', label: '일반' },
     { id: 'camera', label: '카메라' },
@@ -54,6 +67,21 @@ function SettingsPage() {
       callStartTime,
       callEndTime,
     });
+  };
+
+  const handleEditCameraName = (cameraId) => {
+    setEditingCameraId(cameraId);
+    setIsModalOpen(true);
+  };
+
+  const handleSaveCameraName = (newName) => {
+    // TODO: API 연동
+    setCameras((prev) =>
+      prev.map((cam) =>
+        cam.id === editingCameraId ? { ...cam, name: newName } : cam
+      )
+    );
+    console.log('카메라 이름 변경:', { cameraId: editingCameraId, newName });
   };
 
   return (
@@ -169,13 +197,42 @@ function SettingsPage() {
               <div className="tab-panel">
                 {/* 카메라 관리 섹션 */}
                 <section className="settings-section">
-                  <div className="camera-tabs">
-                    {/* TODO: 카메라 탭 리스트 */}
+                  <div className="camera-tab-list">
+                    {cameras.map((camera) => (
+                      <CameraTab
+                        key={camera.id}
+                        label={camera.name}
+                        isActive={activeCameraTab === camera.id}
+                        onClick={() => setActiveCameraTab(camera.id)}
+                        showEditButton={true}
+                        onEditClick={() => handleEditCameraName(camera.id)}
+                      />
+                    ))}
+                    <button className="camera-add-btn">+</button>
                   </div>
-                  <div className="camera-content">
-                    <p>카메라 관리 기능은 추후 구현 예정입니다.</p>
+                  <div className="camera-preview">
+                    {cameras
+                      .filter((cam) => cam.id === activeCameraTab)
+                      .map((camera) => (
+                        <CameraCard
+                          key={camera.id}
+                          name={camera.name}
+                          status={camera.status}
+                          isOnline={camera.isOnline}
+                        />
+                      ))}
                   </div>
                 </section>
+
+                {/* 카메라 이름 변경 모달 */}
+                <CameraNameEditModal
+                  isOpen={isModalOpen}
+                  onClose={() => setIsModalOpen(false)}
+                  currentName={
+                    cameras.find((cam) => cam.id === editingCameraId)?.name || ''
+                  }
+                  onSave={handleSaveCameraName}
+                />
               </div>
             )}
           </div>
