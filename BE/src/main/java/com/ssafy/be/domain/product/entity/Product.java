@@ -16,9 +16,9 @@ import lombok.NoArgsConstructor;
 public class Product extends BaseEntity {
 
   @Id
-  @Column(name = "barcode", length = 50)
+  @Column(length = 50)
   private String barcode;
 
-  @Column(name = "name", nullable = false)
+  @Column(nullable = false)
   private String name;
 }

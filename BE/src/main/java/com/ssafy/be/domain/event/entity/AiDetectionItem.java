@@ -15,13 +15,12 @@ public class AiDetectionItem extends BaseEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
-  @Column(name = "ai_detected_item_id")
   private Long aiDetectedItemId;
 
-  @Column(name = "count", nullable = false)
+  @Column(nullable = false)
   private int count;
 
-  @Column(name = "ai_count", nullable = false)
+  @Column(nullable = false)
   private int aiCount;
 
   @ManyToOne(fetch = FetchType.LAZY)

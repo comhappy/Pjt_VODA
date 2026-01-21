@@ -23,9 +23,9 @@ public class StoreProduct extends BaseEntity {
 
   @MapsId("storeId")
   @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "store_id") // 명시적 snake_case
+  @JoinColumn(name = "store_id")
   private Store store;
 
-  @Column(name = "count", nullable = false)
+  @Column(nullable = false)
   private int count;
 }

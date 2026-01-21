@@ -15,10 +15,9 @@ public class Camera extends BaseEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
-  @Column(name = "camera_id")
   private Long cameraId;
 
-  @Column(name = "camera_name", nullable = false, length = 50)
+  @Column(nullable = false, length = 50)
   private String cameraName;
 
   @ManyToOne(fetch = FetchType.LAZY)

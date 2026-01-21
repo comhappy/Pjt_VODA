@@ -5,7 +5,6 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
 import java.time.LocalDateTime;
 
 @Entity
@@ -16,19 +15,18 @@ public class Video extends BaseEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
-  @Column(name = "video_id")
   private Long videoId;
 
-  @Column(name = "video_url", nullable = false)
+  @Column(nullable = false)
   private String videoUrl;
 
-  @Column(name = "duration", nullable = false)
+  @Column(nullable = false)
   private int duration;
 
-  @Column(name = "start_date_time", nullable = false)
+  @Column(nullable = false)
   private LocalDateTime startDateTime;
 
-  @Column(name = "end_date_time", nullable = false)
+  @Column(nullable = false)
   private LocalDateTime endDateTime;
 
   @ManyToOne(fetch = FetchType.LAZY)
