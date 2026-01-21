@@ -1,0 +1,293 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100%;
+  background: linear-gradient(180deg, #e8f4fc 0%, #ffffff 100%);
+  padding: 20px 40px;
+  box-sizing: border-box;
+}
+
+/* 관리자와 대화중 상태 표시 */
+.adminCallStatus {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background-color: #fff;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #333;
+  position: absolute;
+  top: 20px;
+  left: 40px;
+}
+
+.soundIcon {
+  font-size: 18px;
+}
+
+/* 헤더 */
+.header {
+  margin-bottom: 12px;
+}
+
+.backButton {
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.backButton:hover {
+  background-color: #f9f9f9;
+}
+
+/* 메인 콘텐츠 */
+.mainContent {
+  display: flex;
+  flex: 1;
+  gap: 24px;
+  min-height: 0;
+}
+
+/* 카메라 섹션 - 50% */
+.cameraSection {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.cameraPlaceholder {
+  flex: 1;
+  background-color: #fff;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.placeholderText {
+  color: #888;
+  font-size: 18px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* 장바구니 래퍼 - 50% */
+.cartWrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 입력 영역 - 장바구니 위 별도 공간 */
+.inputArea {
+  display: flex;
+  gap: 8px;
+  background-color: #fff;
+  padding: 8px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.input {
+  flex: 1;
+  padding: 8px 12px;
+  font-size: 14px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.input:focus {
+  border-color: #6366F1;
+}
+
+.input::placeholder {
+  color: #aaa;
+}
+
+.addButton {
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background-color: #6366F1;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  white-space: nowrap;
+}
+
+.addButton:hover {
+  background-color: #5558E3;
+}
+
+/* 장바구니 섹션 */
+.cartSection {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  min-height: 0;
+}
+
+/* 장바구니 헤더 */
+.cartHeader {
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 0px;
+}
+
+/* 장바구니 리스트 */
+.cartList {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.emptyCart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100px;
+  color: #999;
+  font-size: 14px;
+}
+
+/* 장바구니 아이템 */
+.cartItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.cartItem:last-child {
+  border-bottom: none;
+}
+
+.itemImage {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: #f5f5f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.itemImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.noImage {
+  width: 100%;
+  height: 100%;
+  background-color: #e8e8e8;
+}
+
+.itemName {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 수량 컨트롤 */
+.quantityControl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.quantityBtn {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: #666;
+  background-color: #f5f5f5;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.quantityBtn:hover {
+  background-color: #eee;
+}
+
+.quantity {
+  min-width: 20px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+}
+
+/* 삭제 버튼 */
+.deleteBtn {
+  margin-left: auto;
+  padding: 6px 6px 6px 150px;
+  background: none;
+  border: none;
+  font-size: 16px;
+  color: #999;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.deleteBtn:hover {
+  color: #e74c3c;
+}
+
+/* 하단 버튼 */
+.buttonSection {
+  display: flex;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.paymentButton {
+  flex: 1;
+  padding: 18px 60px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #fff;
+  background-color: #6366F1;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.paymentButton:hover {
+  background-color: #5558E3;
+}
