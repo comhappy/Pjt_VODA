@@ -5,29 +5,60 @@ import blue from '../../assets/blue.jpg'; // 이미지 임포트
 import { useNavigate } from 'react-router-dom'; // 페이지 이동을 위해 추가
 
 const Login = () => {
+  // 입력값과 에러 메시지를 관리할 State
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [emailError, setEmailError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate(); // 페이지 이동 훅
 
+  // 이메일 유효성 검사 함수
+  const validateEmail = (email) => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  };
+
+  // 폼 제출 핸들러
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    // TODO: 실제 API 호출 로직 (이메일, 비밀번호 검증)
-    console.log("로그인 시도");
+    setEmailError("");
+    setPasswordError("");
 
-    // 임시로 대시보드로 이동시키기
-    navigate('/dashboard');
+    let isValid = true;
+
+    if (!email) {
+      setEmailError("이메일을 입력해주세요.");
+      isValid = false;
+    } else if (!validateEmail(email)) {
+      setEmailError("올바른 이메일 형식이 아닙니다.");
+      isValid = false;
+    }
+
+    if (!password) {
+      setPasswordError("비밀번호를 입력해주세요.");
+      isValid = false;
+    } else if (password.length < 8) {
+      setPasswordError("비밀번호는 최소 8자 이상이어야 합니다.");
+      isValid = false;
+    }
+
+    if (isValid) {
+      navigate("/dashboard");
+    }
   }
 
   return (
     <div className="page-wrapper">
       <div className="main-container">
-        
+
         {/* 좌측 이미지 섹션 */}
         <div className="image-section">
           <div className="inner-image-box">
-            <img 
-              src={blue} 
-              alt="Background" 
+            <img
+              src={blue}
+              alt="Background"
             />
           </div>
         </div>
@@ -44,28 +75,34 @@ const Login = () => {
             <p>반갑습니다! 오늘도 안전한 하루 보내세요.</p>
           </div>
 
-          <form className="login-form" onSubmit={handleSubmit}>
+          <form className="login-form" onSubmit={handleSubmit} noValidate>
             {/* 이메일 입력 */}
-            <div className="input-group">
+            <div className={`input-group ${emailError ? 'error' : ''}`}>
               <label className="floating-label">Email</label>
-              <input 
-                type="email" 
-                placeholder="example@voda.com" 
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="example@voda.com"
                 className="input-field"
-                required
               />
+
+              {/* 에러 문구 노출 */}
+              {emailError && <span className="error-text">{emailError}</span>}
             </div>
 
             {/* 비밀번호 입력 */}
-            <div className="input-group">
+            <div className={`input-group ${passwordError ? 'error' : ''}`}>
               <label className="floating-label">비밀번호</label>
               <div className="password-wrapper">
-                <input 
-                  type={showPassword ? "text" : "password"} 
-                  placeholder="영문, 숫자, 특수문자 포함 8자 이상"
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="비밀번호를 입력하세요."
                   className="input-field"
                 />
-                <button 
+                <button
                   type="button"
                   className="toggle-password"
                   onClick={() => setShowPassword(!showPassword)}
@@ -73,6 +110,9 @@ const Login = () => {
                   {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
               </div>
+
+              {/* 에러 문구 노출 */}
+              {passwordError && <span className="error-text">{passwordError}</span>}
             </div>
 
             {/* 체크박스 */}
