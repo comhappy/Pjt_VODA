@@ -1,0 +1,98 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  width: 100%;
+  background: linear-gradient(180deg, #e8f4fc 0%, #ffffff 100%);
+  padding: 20px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.logoSection {
+  margin-bottom: 20px;
+}
+
+.logo {
+  max-width: 800px;
+  width: 100%;
+  height: auto;
+}
+
+.guideSection {
+  margin-bottom: 25px;
+}
+
+.guideImage {
+  max-width: 480px;
+  width: 100%;
+  height: auto;
+}
+
+.buttonSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  max-width: 700px;
+}
+
+.selfCheckoutButton {
+  width: 100%;
+  padding: 22px 50px;
+  font-size: 26px;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: #5E71EA;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.selfCheckoutButton:hover {
+  background-color: #9faae6;
+  color: #ffffff;
+}
+
+.selfCheckoutButton:active {
+  transform: scale(0.98);
+}
+
+.helpRow {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+}
+
+.speechBubble {
+  flex: 1;
+  background-color: #ffd966;
+  border-radius: 10px;
+  padding: 0 25px;
+  position: relative;
+  font-size: 18px;
+  font-weight: 500;
+  color: #333;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.speechBubble::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-top: 12px solid transparent;
+  border-bottom: 12px solid transparent;
+  border-right: 15px solid #ffd966;
+}
