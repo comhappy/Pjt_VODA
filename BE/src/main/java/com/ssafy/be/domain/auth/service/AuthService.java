@@ -13,6 +13,7 @@ import com.ssafy.be.domain.auth.exception.UserNotFoundException;
 import com.ssafy.be.domain.user.repository.UserRepository;
 import com.ssafy.be.global.error.exception.NotFoundGroupException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthService {
 
   private final UserRepository userRepository;
-  // private final PasswordEncoder passwordEncoder;
+  private final BCryptPasswordEncoder passwordEncoder;
 
   /**
    * 점주 회원가입을 처리합니다.
@@ -41,9 +42,7 @@ public class AuthService {
     }
 
     // 2. 비밀번호 암호화
-    // TODO: 추후 Security 적용 시 활성화
-    // String encodedPassword = passwordEncoder.encode(request.getPassword());
-    String encodedPassword = request.getPassword();
+    String encodedPassword = passwordEncoder.encode(request.getPassword());
 
     // 3. Entity 변환 후 저장
     User user = request.toEntity(encodedPassword);
@@ -74,8 +73,7 @@ public class AuthService {
         .orElseThrow(() -> new UserNotFoundException());
 
     // 2. 비밀번호 검증
-    // TODO: passwordEncoder.matches(request.getPassword(), user.getPassword()) 사용하기
-    if (!request.getPassword().equals(user.getPassword())) {
+    if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
       throw new PasswordMismatchException();
     }
 
