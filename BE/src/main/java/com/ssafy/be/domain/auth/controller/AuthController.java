@@ -3,7 +3,9 @@ package com.ssafy.be.domain.auth.controller;
 import com.ssafy.be.domain.auth.dto.request.LoginRequest;
 import com.ssafy.be.domain.auth.dto.request.LogoutRequest;
 import com.ssafy.be.domain.auth.dto.request.SignupRequest;
+import com.ssafy.be.domain.auth.dto.request.TokenRefreshRequest;
 import com.ssafy.be.domain.auth.dto.response.SignupResponse;
+import com.ssafy.be.domain.auth.dto.response.TokenRefreshResponse;
 import com.ssafy.be.domain.auth.service.AuthService;
 import com.ssafy.be.global.common.template.ResTemplate;
 import jakarta.validation.Valid;
@@ -45,5 +47,11 @@ public class AuthController {
   public ResTemplate<Void> checkEmail(@RequestParam String email) {
     authService.checkEmail(email);
     return ResTemplate.success(HttpStatus.OK, "사용 가능한 이메일입니다.");
+  }
+
+  @PostMapping("/refresh")
+  public ResTemplate<TokenRefreshResponse> refresh(@RequestBody @Valid TokenRefreshRequest request) {
+    TokenRefreshResponse response = authService.reissue(request);
+    return ResTemplate.success(HttpStatus.OK, "토큰 재발급 성공", response);
   }
 }

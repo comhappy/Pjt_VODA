@@ -1,4 +1,4 @@
-package com.ssafy.be.domain.auth.entity;
+package com.ssafy.be.domain.user.entity;
 
 import com.ssafy.be.domain.store.entity.Store;
 import com.ssafy.be.global.common.entity.BaseEntity;

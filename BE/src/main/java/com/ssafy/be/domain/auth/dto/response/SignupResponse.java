@@ -1,6 +1,6 @@
 package com.ssafy.be.domain.auth.dto.response;
 
-import com.ssafy.be.domain.auth.entity.User;
+import com.ssafy.be.domain.user.entity.User;
 import lombok.Builder;
 import lombok.Getter;
 

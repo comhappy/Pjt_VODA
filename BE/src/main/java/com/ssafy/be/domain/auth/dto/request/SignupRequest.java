@@ -1,6 +1,6 @@
 package com.ssafy.be.domain.auth.dto.request;
 
-import com.ssafy.be.domain.auth.entity.User;
+import com.ssafy.be.domain.user.entity.User;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

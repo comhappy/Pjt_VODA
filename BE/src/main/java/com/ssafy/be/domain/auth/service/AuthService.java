@@ -2,12 +2,15 @@ package com.ssafy.be.domain.auth.service;
 
 import com.ssafy.be.domain.auth.dto.request.LoginRequest;
 import com.ssafy.be.domain.auth.dto.request.SignupRequest;
+import com.ssafy.be.domain.auth.dto.request.TokenRefreshRequest;
 import com.ssafy.be.domain.auth.dto.response.SignupResponse;
-import com.ssafy.be.domain.auth.entity.User;
+import com.ssafy.be.domain.auth.dto.response.TokenRefreshResponse;
+import com.ssafy.be.domain.user.entity.User;
 import com.ssafy.be.domain.auth.exception.EmailDuplicateException;
+import com.ssafy.be.domain.auth.exception.InvalidTokenException;
 import com.ssafy.be.domain.auth.exception.PasswordMismatchException;
 import com.ssafy.be.domain.auth.exception.UserNotFoundException;
-import com.ssafy.be.domain.auth.repository.UserRepository;
+import com.ssafy.be.domain.user.repository.UserRepository;
 import com.ssafy.be.global.error.exception.NotFoundGroupException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -68,7 +71,7 @@ public class AuthService {
   public SignupResponse login(LoginRequest request) {
     // 1. 이메일로 사용자 찾기
     User user = userRepository.findByEmail(request.getEmail())
-        .orElseThrow(() -> new UserNotFoundException("회원이 존재하지 않습니다."));
+        .orElseThrow(() -> new UserNotFoundException());
 
     // 2. 비밀번호 검증
     // TODO: passwordEncoder.matches(request.getPassword(), user.getPassword()) 사용하기
@@ -100,7 +103,7 @@ public class AuthService {
   public void logout(String email) {
     // 1. 유저 찾기
     User user = userRepository.findByEmail(email)
-        .orElseThrow(() -> new UserNotFoundException("회원이 존재하지 않습니다."));
+        .orElseThrow(() -> new UserNotFoundException());
 
     // 2. 리프레시 토큰 삭제 (null로 초기화)
     user.updateRefreshToken(null);
@@ -121,5 +124,33 @@ public class AuthService {
     if (userRepository.existsByEmail(email)) {
       throw new EmailDuplicateException();
     }
+  }
+
+  /**
+   * 토큰 재발급(Refresh)을 처리합니다.
+   * <p>
+   * 클라이언트가 보낸 리프레시 토큰을 검증하고, 유효한 경우
+   * 새로운 액세스 토큰과 리프레시 토큰을 발급하여 반환합니다.
+   * </p>
+   *
+   * @param request 기존 리프레시 토큰이 담긴 요청 DTO
+   * @return 새로 발급된 액세스 토큰과 리프레시 토큰
+   * @throws InvalidTokenException 토큰이 유효하지 않거나 DB 정보와 일치하지 않을 경우 (401 Unauthorized)
+   */
+  @Transactional
+  public TokenRefreshResponse reissue(TokenRefreshRequest request) {
+    // 1. 리프레시 토큰으로 유저 찾기 (DB에 있는 토큰인지 검증)
+    User user = userRepository.findByRefreshToken(request.getRefreshToken())
+        .orElseThrow(() -> new InvalidTokenException());
+
+    // 2. 새 토큰 생성 (더미 데이터 -> 나중에 JWT 로직으로 교체)
+    String newAccessToken = "new_dummy_access_token_" + System.currentTimeMillis();
+    String newRefreshToken = "new_dummy_refresh_token_" + System.currentTimeMillis();
+
+    // 3. DB에 저장된 토큰도 새 걸로 교체
+    user.updateRefreshToken(newRefreshToken);
+
+    // 4. 응답 반환
+    return TokenRefreshResponse.of(newAccessToken, newRefreshToken);
   }
 }
