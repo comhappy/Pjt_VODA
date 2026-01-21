@@ -1,19 +1,29 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Header } from '@/widgets/header';
 import { Sidebar } from '@/widgets/sidebar';
 import { CameraTab, CameraCard } from '@/shared/ui';
 import { CallControls } from '@/widgets/call-controls';
 import { useCallStore } from '@/features/voice-call';
+import { useVideoStream } from '@/features/video-stream';
 import './DashboardPage.css';
+
+function VideoElement({ streamManager }) {
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    if (streamManager && videoRef.current) {
+      streamManager.addVideoElement(videoRef.current);
+    }
+  }, [streamManager]);
+
+  return <video ref={videoRef} autoPlay playsInline muted />;
+}
 
 function DashboardPage() {
   const [activeTab, setActiveTab] = useState('all');
 
-  // TODO: WebRTC 연결 시 features/voice-call/ui/CallStateManager.jsx로 분리
-  // - 통화 상태 구독 로직
-  // - 테스트 함수 노출
-  // - CallControls 오버레이 렌더링
-  // → 여러 페이지에서 재사용 가능하도록 컴포넌트화
+  // WebRTC 영상 스트리밍
+  const { subscribers, isConnected, error } = useVideoStream('store_105');
 
   // 통화 상태 관리
   const isInCall = useCallStore((state) => state.isInCall);
@@ -28,10 +38,7 @@ function DashboardPage() {
         startWithEvent: (eventId) => startCall({ eventId, callType: 'theft-detection' }),
         end: endCall,
       };
-      console.log('🎯 통화 테스트 함수 사용 가능:');
-      console.log('  window.testCall.start()           - 일반 통화 시작');
-      console.log('  window.testCall.startWithEvent("event-123") - 사건 ID와 함께 통화 시작');
-      console.log('  window.testCall.end()             - 통화 종료');
+      console.log('통화 테스트: window.testCall.start() / .end()');
     }
 
     return () => {
@@ -41,32 +48,20 @@ function DashboardPage() {
     };
   }, [startCall, endCall]);
 
+  // 탭 목록 (전체 + 각 카메라)
   const tabs = [
     { id: 'all', label: '전체' },
-    { id: 'camera1', label: '카메라 1' },
-    { id: 'camera2', label: '카메라 2' },
-  ];
-
-  // TODO: 실제 카메라 데이터로 교체
-  const cameras = [
-    {
-      id: 1,
-      name: '카메라1',
-      status: '정상 작동 중',
-      isOnline: true,
-    },
-    {
-      id: 2,
-      name: '카메라2',
-      status: '정상 작동 중',
-      isOnline: true,
-    },
+    ...subscribers.map((sub, idx) => ({
+      id: `camera${idx}`,
+      label: sub.name || `카메라 ${idx + 1}`,
+    })),
   ];
 
   // 탭 필터링
-  const filteredCameras = activeTab === 'all'
-    ? cameras
-    : cameras.filter(cam => cam.id === parseInt(activeTab.replace('camera', '')));
+  const filteredSubscribers =
+    activeTab === 'all'
+      ? subscribers
+      : subscribers.filter((_, idx) => `camera${idx}` === activeTab);
 
   return (
     <div className="dashboard-layout">
@@ -86,16 +81,27 @@ function DashboardPage() {
           ))}
         </div>
 
+        {/* 연결 상태 표시 */}
+        {error && <div className="stream-error">연결 오류: {error}</div>}
+
         {/* 카메라 카드 목록 */}
         <div className="camera-grid">
-          {filteredCameras.map((camera) => (
-            <CameraCard
-              key={camera.id}
-              name={camera.name}
-              status={camera.status}
-              isOnline={camera.isOnline}
-            />
-          ))}
+          {filteredSubscribers.length === 0 ? (
+            <div className="stream-loading">
+              {isConnected ? '스트림 대기 중...' : '연결 중...'}
+            </div>
+          ) : (
+            filteredSubscribers.map((sub) => (
+              <CameraCard
+                key={sub.streamManager.stream.streamId}
+                name={sub.name}
+                status={isConnected ? '정상 작동 중' : '연결 중'}
+                isOnline={isConnected}
+              >
+                <VideoElement streamManager={sub.streamManager} />
+              </CameraCard>
+            ))
+          )}
         </div>
 
         {/* 통화 컨트롤 (통화 중일 때만 표시) */}
@@ -106,7 +112,6 @@ function DashboardPage() {
               onEndCall={endCall}
               onVideoClick={() => {
                 console.log('비디오 보기:', eventId);
-                // TODO: 비디오 뷰어로 이동
               }}
             />
           </div>
