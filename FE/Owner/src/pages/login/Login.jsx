@@ -2,9 +2,21 @@ import React, { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import './Login.css'; // CSS 파일 임포트
 import blue from '../../assets/blue.jpg'; // 이미지 임포트
+import { useNavigate } from 'react-router-dom'; // 페이지 이동을 위해 추가
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
+  const navigate = useNavigate(); // 페이지 이동 훅
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    // TODO: 실제 API 호출 로직 (이메일, 비밀번호 검증)
+    console.log("로그인 시도");
+
+    // 임시로 대시보드로 이동시키기
+    navigate('/dashboard');
+  }
 
   return (
     <div className="page-wrapper">
@@ -32,14 +44,15 @@ const Login = () => {
             <p>반갑습니다! 오늘도 안전한 하루 보내세요.</p>
           </div>
 
-          <form className="login-form">
+          <form className="login-form" onSubmit={handleSubmit}>
             {/* 이메일 입력 */}
-            <div className="input-group focused">
+            <div className="input-group">
               <label className="floating-label">Email</label>
               <input 
                 type="email" 
                 placeholder="example@voda.com" 
                 className="input-field"
+                required
               />
             </div>
 
