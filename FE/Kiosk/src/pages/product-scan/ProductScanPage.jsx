@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CallButton } from '../../widgets/call-button';
+import { CallButton } from '@/widgets/call-button';
+import { MismatchModal } from '@/features/cart-mismatch';
 import styles from './ProductScanPage.module.css';
 
 export function ProductScanPage() {
@@ -10,6 +11,11 @@ export function ProductScanPage() {
 
   // TODO: 관리자와 대화중 상태 (RTC 연동 후 구현)
   const [isConnectedToAdmin, setIsConnectedToAdmin] = useState(false);
+
+  // 불일치 모달 상태
+  const [showMismatchModal, setShowMismatchModal] = useState(false);
+  // TODO: AI 분석 데이터 연동하여 실제 누락 상품 정보 받아오기
+  const [mismatchedProduct, setMismatchedProduct] = useState({ name: '월드콘', quantity: 1 });
 
   // 장바구니에 상품 추가
   const handleAddItem = () => {
@@ -82,10 +88,29 @@ export function ProductScanPage() {
 
   // 결제하기
   const handlePayment = () => {
-    // TODO: 물건 일치/불일치 로직 구현
-    // - 일치 시: 결제완료 페이지(54)로 이동
-    // - 불일치 시: 물건불일치 페이지(53)로 이동
-    console.log('결제하기 클릭 - 일치/불일치 로직 구현 필요');
+    // TODO: AI 분석 결과와 장바구니 비교 로직 구현
+    // 현재는 테스트를 위해 항상 불일치 모달 표시
+    const hasMismatch = true; // TODO: 실제 비교 로직으로 대체
+
+    if (hasMismatch) {
+      // TODO: AI에서 받아온 누락 상품 정보로 설정
+      // setMismatchedProduct({ name: '누락상품명', quantity: 누락수량 });
+      setShowMismatchModal(true);
+    } else {
+      // 일치 시 결제완료 페이지로 이동
+      navigate('/payment-complete'); // TODO: 결제완료 페이지 경로 확인
+    }
+  };
+
+  // 모달 닫기 (확인 버튼) - 장바구니 화면 유지
+  const handleCloseMismatchModal = () => {
+    setShowMismatchModal(false);
+  };
+
+  // 결제 진행 (불일치 무시하고 결제)
+  const handleProceedPayment = () => {
+    setShowMismatchModal(false);
+    navigate('/payment-complete'); // TODO: 결제완료 페이지 경로 확인
   };
 
   return (
@@ -188,6 +213,14 @@ export function ProductScanPage() {
           결제하기
         </button>
       </div>
+
+      {/* 불일치 모달 */}
+      <MismatchModal
+        isOpen={showMismatchModal}
+        onClose={handleCloseMismatchModal}
+        onProceedPayment={handleProceedPayment}
+        mismatchedProduct={mismatchedProduct}
+      />
     </div>
   );
 }
