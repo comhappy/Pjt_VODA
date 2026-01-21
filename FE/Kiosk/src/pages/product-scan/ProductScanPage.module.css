@@ -254,8 +254,8 @@
 
 /* 삭제 버튼 */
 .deleteBtn {
-  margin-left: 150px;
-  padding: 6px;
+  margin-left: auto;
+  padding: 6px 6px 6px 150px;
   background: none;
   border: none;
   font-size: 16px;
