@@ -1,7 +1,7 @@
 .callButton {
-  flex: 0 0 45%;
-  padding: 20px 0;
-  font-size: 22px;
+  flex: 1;
+  padding: 18px 60px;
+  font-size: 20px;
   font-weight: 600;
   color: #ffffff;
   background-color: #9AB7ED;
@@ -10,7 +10,6 @@
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
-  text-align: center;
 }
 
 .callButton:hover:not(.disabled) {

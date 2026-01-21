@@ -5,6 +5,7 @@ import { RecordsPage } from '@/pages/records';
 import { SettingsPage } from '@/pages/settings';
 import { Login } from '@/pages/login';
 import { SignUp } from '@/pages/signup';
+import { VideoViewerPage } from '@/pages/video-viewer';
 
 export function AppRoutes() {
   const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
@@ -26,6 +27,7 @@ export function AppRoutes() {
       <Route path="/timeline" element={<TimelinePage />} />
       <Route path="/records" element={<RecordsPage />} />
       <Route path="/settings" element={<SettingsPage />} />
+      <Route path="/video-viewer/:eventId" element={<VideoViewerPage />} />
 
       {/* 5. 잘못된 경로는 대시보드로 이동 */}
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
