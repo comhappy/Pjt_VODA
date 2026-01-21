@@ -39,4 +39,11 @@ public class User extends BaseEntity {
 
     @OneToMany(mappedBy = "user")
     private List<Store> stores = new ArrayList<>();
+
+    @Column(length = 500)
+    private String refreshToken;
+
+    public void updateRefreshToken(String refreshToken) {
+        this.refreshToken = refreshToken;
+    }
 }

@@ -22,8 +22,10 @@ public class AuthService {
   // private final PasswordEncoder passwordEncoder;
 
   /**
-   * 점주 회원가입을 처리합니다. 이메일 중복 여부를 확인하고, 비밀번호를 암호화하여 DB에 저장합니다.
-   *
+   * 점주 회원가입을 처리합니다.
+   * <p>
+   * 이메일 중복 여부를 확인하고, 비밀번호를 암호화하여 DB에 저장합니다.
+   * </p>
    * @param request 회원가입 요청 정보가 담긴 DTO (이메일, 비밀번호, 이름 등)
    * @return 생성된 회원의 고유 ID (userId)
    * @throws EmailDuplicateException 이미 존재하는 이메일로 가입을 시도할 경우 발생 (409 Conflict)
@@ -43,8 +45,12 @@ public class AuthService {
     // 3. Entity 변환 후 저장
     User user = request.toEntity(encodedPassword);
     User savedUser = userRepository.save(user);
+
     String accessToken = "dummy_access_token";
     String refreshToken = "dummy_refresh_token";
+
+    user.updateRefreshToken(refreshToken);
+
     return SignupResponse.of(savedUser, accessToken, refreshToken);
   }
 
@@ -57,12 +63,12 @@ public class AuthService {
    * @param request 로그인 요청 정보가 담긴 DTO (이메일, 비밀번호)
    * @return 로그인 성공 시 발급된 토큰 및 회원 정보 (SignupResponse)
    * @throws NotFoundGroupException 가입되지 않은 이메일로 요청할 경우 발생 (404 Not Found)
-   * @throws AuthGroupException     비밀번호가 일치하지 않을 경우 발생 (401 Unauthorized)
+   * @throws PasswordMismatchException     비밀번호가 일치하지 않을 경우 발생 (401 Unauthorized)
    */
   public SignupResponse login(LoginRequest request) {
     // 1. 이메일로 사용자 찾기
     User user = userRepository.findByEmail(request.getEmail())
-        .orElseThrow(() -> new UserNotFoundException("존재하지 않는 이메일입니다."));
+        .orElseThrow(() -> new UserNotFoundException("회원이 존재하지 않습니다."));
 
     // 2. 비밀번호 검증
     // TODO: passwordEncoder.matches(request.getPassword(), user.getPassword()) 사용하기
@@ -74,7 +80,29 @@ public class AuthService {
     String accessToken = "dummy_access_token_login";
     String refreshToken = "dummy_refresh_token_login";
 
+    user.updateRefreshToken(refreshToken);
+
     // 4. 응답 반환
     return SignupResponse.of(user, accessToken, refreshToken);
+  }
+
+  /**
+   * 로그아웃을 처리합니다.
+   * <p>
+   * DB에 저장된 사용자의 리프레시 토큰을 삭제(null 처리)하여,
+   * 이후 해당 토큰을 이용한 액세스 토큰 재발급을 차단합니다.
+   * </p>
+   *
+   * @param email 로그아웃을 요청한 사용자의 이메일
+   * @throws UserNotFoundException 해당 이메일로 가입된 회원을 찾을 수 없는 경우 (404 Not Found)
+   */
+  @Transactional
+  public void logout(String email) {
+    // 1. 유저 찾기
+    User user = userRepository.findByEmail(email)
+        .orElseThrow(() -> new UserNotFoundException("회원이 존재하지 않습니다."));
+
+    // 2. 리프레시 토큰 삭제 (null로 초기화)
+    user.updateRefreshToken(null);
   }
 }

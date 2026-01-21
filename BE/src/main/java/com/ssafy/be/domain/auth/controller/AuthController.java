@@ -1,6 +1,7 @@
 package com.ssafy.be.domain.auth.controller;
 
 import com.ssafy.be.domain.auth.dto.request.LoginRequest;
+import com.ssafy.be.domain.auth.dto.request.LogoutRequest;
 import com.ssafy.be.domain.auth.dto.request.SignupRequest;
 import com.ssafy.be.domain.auth.dto.response.SignupResponse;
 import com.ssafy.be.domain.auth.service.AuthService;
@@ -30,5 +31,11 @@ public class AuthController {
   public ResTemplate<SignupResponse> login(@RequestBody @Valid LoginRequest request) {
     SignupResponse response = authService.login(request);
     return ResTemplate.success(HttpStatus.OK, "로그인 성공", response);
+  }
+
+  @PostMapping("/logout")
+  public ResTemplate<Void> logout(@RequestBody @Valid LogoutRequest request) {
+    authService.logout(request.getEmail());
+    return ResTemplate.success(HttpStatus.OK, "로그아웃 성공");
   }
 }
