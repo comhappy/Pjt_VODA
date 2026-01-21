@@ -1,4 +1,7 @@
 .camera-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 8px 16px;
   border: 1px solid #e0e0e0;
   border-radius: 20px;
@@ -19,4 +22,29 @@
   background-color: #6366f1;
   border-color: #6366f1;
   color: #fff;
+}
+
+.camera-tab-label {
+  flex: 1;
+}
+
+.camera-tab-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background-color 0.15s ease;
+}
+
+.camera-tab-edit-btn:hover {
+  background-color: rgba(0, 0, 0, 0.08);
+}
+
+.camera-tab-btn.active .camera-tab-edit-btn:hover {
+  background-color: rgba(255, 255, 255, 0.2);
 }

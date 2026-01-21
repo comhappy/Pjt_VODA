@@ -6,6 +6,7 @@ import {
   MessageInput,
   ToggleSwitch,
   TimeSelector,
+  CameraNameEditModal,
 } from '@/features/settings';
 import { CameraTab, CameraCard } from '@/shared/ui';
 import './SettingsPage.css';
@@ -34,10 +35,14 @@ function SettingsPage() {
 
   // 카메라 설정
   const [activeCameraTab, setActiveCameraTab] = useState(1);
-  const cameras = [
+  const [cameras, setCameras] = useState([
     { id: 1, name: '카메라 1', status: '정상 작동 중', isOnline: true },
     { id: 2, name: '카메라 2', status: '정상 작동 중', isOnline: true },
-  ];
+  ]);
+
+  // 카메라 이름 변경 모달
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingCameraId, setEditingCameraId] = useState(null);
 
   const tabs = [
     { id: 'store', label: '일반' },
@@ -62,6 +67,21 @@ function SettingsPage() {
       callStartTime,
       callEndTime,
     });
+  };
+
+  const handleEditCameraName = (cameraId) => {
+    setEditingCameraId(cameraId);
+    setIsModalOpen(true);
+  };
+
+  const handleSaveCameraName = (newName) => {
+    // TODO: API 연동
+    setCameras((prev) =>
+      prev.map((cam) =>
+        cam.id === editingCameraId ? { ...cam, name: newName } : cam
+      )
+    );
+    console.log('카메라 이름 변경:', { cameraId: editingCameraId, newName });
   };
 
   return (
@@ -184,6 +204,8 @@ function SettingsPage() {
                         label={camera.name}
                         isActive={activeCameraTab === camera.id}
                         onClick={() => setActiveCameraTab(camera.id)}
+                        showEditButton={true}
+                        onEditClick={() => handleEditCameraName(camera.id)}
                       />
                     ))}
                     <button className="camera-add-btn">+</button>
@@ -201,6 +223,16 @@ function SettingsPage() {
                       ))}
                   </div>
                 </section>
+
+                {/* 카메라 이름 변경 모달 */}
+                <CameraNameEditModal
+                  isOpen={isModalOpen}
+                  onClose={() => setIsModalOpen(false)}
+                  currentName={
+                    cameras.find((cam) => cam.id === editingCameraId)?.name || ''
+                  }
+                  onSave={handleSaveCameraName}
+                />
               </div>
             )}
           </div>
