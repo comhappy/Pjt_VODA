@@ -22,5 +22,3 @@ export function CallButton({ disabled = false }) {
     </button>
   );
 }
-
-export default CallButton;

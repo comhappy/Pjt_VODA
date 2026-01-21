@@ -16,24 +16,19 @@ export function KioskMainPage() {
 
   return (
     <div className={styles.container}>
-      {/* 로고 영역 */}
       <div className={styles.logoSection}>
         <img src={KioskLogo} alt="경수네 아이스크림" className={styles.logo} />
       </div>
 
-      {/* 이용 안내 이미지 */}
       <div className={styles.guideSection}>
         <img src={KioskMain} alt="이용 안내" className={styles.guideImage} />
       </div>
 
-      {/* 버튼 영역 */}
       <div className={styles.buttonSection}>
-        {/* 셀프 결제 버튼 */}
         <button className={styles.selfCheckoutButton} onClick={handleSelfCheckout}>
           셀프 결제
         </button>
 
-        {/* 도움 요청 버튼 + 말풍선 */}
         <div className={styles.helpRow}>
           <CallButton
             // TODO: 방해금지 모드일 때 disabled={isDoNotDisturbMode}
@@ -47,5 +42,3 @@ export function KioskMainPage() {
     </div>
   );
 }
-
-export default KioskMainPage;
