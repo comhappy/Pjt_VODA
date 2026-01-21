@@ -1,6 +1,6 @@
-package com.ssafy.be.domain.user.repository;
+package com.ssafy.be.domain.auth.repository;
 
-import com.ssafy.be.domain.user.entity.User;
+import com.ssafy.be.domain.auth.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

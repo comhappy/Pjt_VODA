@@ -1,0 +1,29 @@
+package com.ssafy.be.domain.auth.controller;
+
+import com.ssafy.be.domain.auth.dto.request.SignupRequest;
+import com.ssafy.be.domain.auth.dto.response.SignupResponse;
+import com.ssafy.be.domain.auth.service.AuthService;
+import com.ssafy.be.global.common.template.ResTemplate;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/auth")
+@RequiredArgsConstructor
+public class AuthController {
+
+  private final AuthService authService;
+
+  @PostMapping("/signup")
+  public ResTemplate<String> signup(@RequestBody @Valid SignupRequest request) {
+    SignupResponse response = authService.signup(request);
+    return ResTemplate.success(HttpStatus.OK, "회원가입 성공", response)
+  }
+
+
+}

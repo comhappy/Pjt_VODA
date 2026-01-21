@@ -1,18 +1,18 @@
-package com.ssafy.be.domain.user.entity;
+package com.ssafy.be.domain.auth.entity;
 
 import com.ssafy.be.domain.store.entity.Store;
 import com.ssafy.be.global.common.entity.BaseEntity;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Builder
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
 public class User extends BaseEntity {
 
     @Id
