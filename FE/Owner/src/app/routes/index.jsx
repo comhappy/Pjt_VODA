@@ -3,7 +3,6 @@ import { DashboardPage } from '@/pages/dashboard';
 import { TimelinePage } from '@/pages/timeline';
 import { RecordsPage } from '@/pages/records';
 import { SettingsPage } from '@/pages/settings';
-import { VoiceCallPage } from '@/pages/voice-call';
 import Login from '@/pages/login/Login';
 
 export function AppRoutes() {
@@ -21,7 +20,6 @@ export function AppRoutes() {
       <Route path="/timeline" element={<TimelinePage />} />
       <Route path="/records" element={<RecordsPage />} />
       <Route path="/settings" element={<SettingsPage />} />
-      <Route path="/voice-call" element={<VoiceCallPage />} />
 
       {/* 4. 잘못된 경로는 대시보드로 이동 */}
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
