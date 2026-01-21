@@ -1,10 +1,14 @@
 package com.ssafy.be.domain.auth.service;
 
+import com.ssafy.be.domain.auth.dto.request.LoginRequest;
 import com.ssafy.be.domain.auth.dto.request.SignupRequest;
 import com.ssafy.be.domain.auth.dto.response.SignupResponse;
 import com.ssafy.be.domain.auth.entity.User;
 import com.ssafy.be.domain.auth.exception.EmailDuplicateException;
+import com.ssafy.be.domain.auth.exception.PasswordMismatchException;
+import com.ssafy.be.domain.auth.exception.UserNotFoundException;
 import com.ssafy.be.domain.auth.repository.UserRepository;
+import com.ssafy.be.global.error.exception.NotFoundGroupException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,12 +17,12 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class AuthService {
+
   private final UserRepository userRepository;
   // private final PasswordEncoder passwordEncoder;
 
   /**
-   * 점주 회원가입을 처리합니다.
-   * 이메일 중복 여부를 확인하고, 비밀번호를 암호화하여 DB에 저장합니다.
+   * 점주 회원가입을 처리합니다. 이메일 중복 여부를 확인하고, 비밀번호를 암호화하여 DB에 저장합니다.
    *
    * @param request 회원가입 요청 정보가 담긴 DTO (이메일, 비밀번호, 이름 등)
    * @return 생성된 회원의 고유 ID (userId)
@@ -42,5 +46,35 @@ public class AuthService {
     String accessToken = "dummy_access_token";
     String refreshToken = "dummy_refresh_token";
     return SignupResponse.of(savedUser, accessToken, refreshToken);
+  }
+
+  /**
+   * 점주 로그인을 처리합니다.
+   * <p>
+   * 이메일 존재 여부와 비밀번호 일치 여부를 검증하고, 인증 토큰(Access/Refresh)을 발급합니다.
+   * </p>
+   *
+   * @param request 로그인 요청 정보가 담긴 DTO (이메일, 비밀번호)
+   * @return 로그인 성공 시 발급된 토큰 및 회원 정보 (SignupResponse)
+   * @throws NotFoundGroupException 가입되지 않은 이메일로 요청할 경우 발생 (404 Not Found)
+   * @throws AuthGroupException     비밀번호가 일치하지 않을 경우 발생 (401 Unauthorized)
+   */
+  public SignupResponse login(LoginRequest request) {
+    // 1. 이메일로 사용자 찾기
+    User user = userRepository.findByEmail(request.getEmail())
+        .orElseThrow(() -> new UserNotFoundException("존재하지 않는 이메일입니다."));
+
+    // 2. 비밀번호 검증
+    // TODO: passwordEncoder.matches(request.getPassword(), user.getPassword()) 사용하기
+    if (!request.getPassword().equals(user.getPassword())) {
+      throw new PasswordMismatchException();
+    }
+
+    // 3. 토큰 생성 (더미)
+    String accessToken = "dummy_access_token_login";
+    String refreshToken = "dummy_refresh_token_login";
+
+    // 4. 응답 반환
+    return SignupResponse.of(user, accessToken, refreshToken);
   }
 }
