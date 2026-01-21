@@ -19,8 +19,8 @@ public class Alarm extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long alarmId;
 
-    @Column(nullable = false)
-    private LocalDateTime time; // 사건 발생 시각
+    // time 필드 삭제
+    // 알람과 연관된 이벤트의 시각으로 프론트 상에 보여주도록 한다.
 
     @Column(nullable = false)
     private String message;
