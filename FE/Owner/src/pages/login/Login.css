@@ -156,6 +156,22 @@
   justify-content: center;
 }
 
+.error-text {
+  color: #ff4d4f;
+  font-size: 12px;
+  margin-top: 4px;
+  display: block;
+  text-align: left;
+}
+
+.input-group.error .input-field {
+  border-color: #ff4d4f;
+}
+
+.input-group.error .floating-label {
+  color: #ff4d4f;
+}
+
 .checkbox-group {
   display: flex;
   align-items: center;
@@ -176,6 +192,7 @@
 
 .checkbox-group label {
   font-size: 15px;
+  font-weight: bold;
   color: #666;
   cursor: pointer;
   user-select: none; 
