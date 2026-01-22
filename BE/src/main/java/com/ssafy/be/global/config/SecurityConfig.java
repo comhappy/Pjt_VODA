@@ -45,14 +45,14 @@ public class SecurityConfig {
 
     return http.build();
   }
-
+        
   @Bean
   public CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration configuration = new CorsConfiguration();
 
     // 프론트엔드 도메인 허용
     // TODO: vercel 배포시 추가로 해당 주소도 CORS 허용
-    configuration.setAllowedOrigins(Arrays.asList("http://localhost:3000", "http://localhost:3001", "http://43.203.240.171:3000"));
+    configuration.setAllowedOrigins(Arrays.asList("http://localhost:3000", "http://43.203.240.171:3000", "http://localhost:3001", "http://43.203.240.171:3001"));
     configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
     configuration.setAllowedHeaders(Arrays.asList("*"));
     configuration.setAllowCredentials(true);

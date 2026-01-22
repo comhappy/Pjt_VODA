@@ -1,0 +1,29 @@
+.callButton {
+  flex: 1;
+  padding: 18px 60px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: #9AB7ED;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.callButton:hover:not(.disabled) {
+  background-color: #becfed;
+  border-color: #becfed;
+}
+
+.callButton:active:not(.disabled) {
+  transform: scale(0.98);
+}
+
+.callButton.disabled {
+  background-color: #bdc3c7;
+  border-color: #bdc3c7;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
