@@ -1,4 +1,4 @@
-import { formatTime } from '@/shared/lib'
+import { formatTime, formatDateDisplay } from '@/shared/lib'
 
 /**
  * API category → 프론트 type 매핑
@@ -50,6 +50,7 @@ const formatDuration = (seconds) => {
 export const mapEventToUI = (event) => ({
   id: event.eventId,
   time: formatTime(event.createdAt),
+  date: formatDateDisplay(event.createdAt),
   type: categoryToType[event.category] || 'normal',
   title: categoryToLabel[event.category] || event.category,
   score: event.aiScore,
@@ -61,8 +62,6 @@ export const mapEventToUI = (event) => ({
   videoStartDateTime: event.videoStartDateTime,
   startOffset: event.startOffset,
   endOffset: event.endOffset,
-  // 원본 데이터도 보존
-  raw: event,
 })
 
 /**
