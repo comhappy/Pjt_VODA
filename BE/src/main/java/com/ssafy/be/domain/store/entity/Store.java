@@ -29,6 +29,15 @@ public class Store extends BaseEntity {
   private String suspiciousMsg;
   private String longTermStayMsg;
 
+  @Column(length = 500)
+  private String greetingVoiceUrl;
+
+  @Column(length = 500)
+  private String suspiciousVoiceUrl;
+
+  @Column(length = 500)
+  private String longTermStayVoiceUrl;
+
   @Column(nullable = false)
   private boolean enableRealtimeAlarm = true;
 
@@ -44,4 +53,19 @@ public class Store extends BaseEntity {
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "user_id", nullable = false)
   private User user;
+
+  public void updateGreetingVoice(String msg, String url) {
+    this.greetingMsg = msg;
+    this.greetingVoiceUrl = url;
+  }
+
+  public void updateSuspiciousVoice(String msg, String url) {
+    this.suspiciousMsg = msg;
+    this.suspiciousVoiceUrl = url;
+  }
+
+  public void updateLongTermStayVoice(String msg, String url) {
+    this.longTermStayMsg = msg;
+    this.longTermStayVoiceUrl = url;
+  }
 }
