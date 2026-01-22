@@ -4,16 +4,20 @@ import com.ssafy.be.domain.user.entity.User;
 import com.ssafy.be.global.common.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalTime;
 import org.springframework.cglib.core.Local;
 
+@Builder
 @Entity
 @Table(name = "stores")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
 public class Store extends BaseEntity {
 
   @Id
@@ -26,9 +30,9 @@ public class Store extends BaseEntity {
   @Column(nullable = false, length = 100)
   private String location;
 
-  private String greetingMsg;
-  private String suspiciousMsg;
-  private String longTermStayMsg;
+  private String greetingMsg = "";
+  private String suspiciousMsg = "";
+  private String longTermStayMsg = "";
 
   @Column(length = 500)
   private String greetingVoiceUrl;
@@ -39,9 +43,11 @@ public class Store extends BaseEntity {
   @Column(length = 500)
   private String longTermStayVoiceUrl;
 
+  @Builder.Default
   @Column(nullable = false)
   private boolean enableRealtimeAlarm = true;
 
+  @Builder.Default
   @Column(nullable = false)
   private boolean enableCustomerCall = false;
 

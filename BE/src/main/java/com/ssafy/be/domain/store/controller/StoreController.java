@@ -1,6 +1,8 @@
 package com.ssafy.be.domain.store.controller;
 
+import com.ssafy.be.domain.store.dto.request.StoreCreateRequest;
 import com.ssafy.be.domain.store.dto.request.StoreSettingUpdateRequest;
+import com.ssafy.be.domain.store.dto.response.StoreCreateResponse;
 import com.ssafy.be.domain.store.dto.response.StoreSettingDetailResponse;
 import com.ssafy.be.domain.store.dto.response.StoreSummaryResponse;
 import com.ssafy.be.domain.store.service.StoreService;
@@ -14,6 +16,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -58,6 +61,20 @@ public class StoreController {
     return ResTemplate.success(
         HttpStatus.OK,
         "점포 설정이 업데이트되었습니다.",
+        response
+    );
+  }
+
+  @PostMapping
+  public ResTemplate<StoreCreateResponse> createStore(
+      @RequestBody StoreCreateRequest request,
+      Principal principal
+  ) {
+    Long userId = Long.parseLong(principal.getName());
+    StoreCreateResponse response = storeService.createStore(userId, request);
+    return ResTemplate.success(
+        HttpStatus.CREATED,
+        "점포가 성공적으로 등록되었습니다.",
         response
     );
   }

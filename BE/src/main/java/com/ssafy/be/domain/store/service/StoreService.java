@@ -1,12 +1,17 @@
 package com.ssafy.be.domain.store.service;
 
+import com.ssafy.be.domain.auth.exception.UserNotFoundException;
+import com.ssafy.be.domain.store.dto.request.StoreCreateRequest;
 import com.ssafy.be.domain.store.dto.request.StoreSettingUpdateRequest;
+import com.ssafy.be.domain.store.dto.response.StoreCreateResponse;
 import com.ssafy.be.domain.store.dto.response.StoreSettingDetailResponse;
 import com.ssafy.be.domain.store.dto.response.StoreSummaryResponse;
 import com.ssafy.be.domain.store.entity.Store;
 import com.ssafy.be.domain.store.exception.StoreAccessDeniedException;
 import com.ssafy.be.domain.store.exception.StoreNotFoundException;
 import com.ssafy.be.domain.store.repository.StoreRepository;
+import com.ssafy.be.domain.user.entity.User;
+import com.ssafy.be.domain.user.repository.UserRepository;
 import com.ssafy.be.domain.video.repository.CameraRepository;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -21,6 +26,7 @@ public class StoreService {
 
   private final StoreRepository storeRepository;
   private final CameraRepository cameraRepository;
+  private final UserRepository userRepository;
 
   public List<StoreSummaryResponse> getMyStores(Long userId) {
     // 1. 점주가 소유한 점포 리스트 조회
@@ -107,5 +113,27 @@ public class StoreService {
 
     // 3. 수정 후 상세 정보 반환 (기존 상세 조회 DTO 재사용)
     return getStoreSettingDetail(userId, storeId);
+  }
+
+  @Transactional
+  public StoreCreateResponse createStore(Long userId, StoreCreateRequest request) {
+    // 1. 점주(User) 조회
+    User user = userRepository.findById(userId)
+        .orElseThrow(() -> new UserNotFoundException());
+
+    // 2. 엔티티 생성 및 데이터 매핑
+    Store store = Store.builder()
+        .user(user)
+        .name(request.getName())
+        .location(request.getLocation())
+        .build();
+
+    // 3. 저장 및 반환
+    Store savedStore = storeRepository.save(store);
+
+    return StoreCreateResponse.builder()
+        .storeId(savedStore.getStoreId())
+        .name(savedStore.getName())
+        .build();
   }
 }
