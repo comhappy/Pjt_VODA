@@ -18,6 +18,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -108,6 +110,7 @@ public class StoreController {
     // 30초(30,000ms) 타임아웃 설정
     DeferredResult<ResTemplate<StoreVoiceStatusResponse>> deferredResult = new DeferredResult<>(30000L);
 
+    SecurityContext context = SecurityContextHolder.getContext();
     // 타임아웃 발생 시 처리
     deferredResult.onTimeout(() ->
         deferredResult.setErrorResult(new TTSTimeoutException())
@@ -116,6 +119,8 @@ public class StoreController {
     // 비동기 작업으로 상태 체크
     ForkJoinPool.commonPool().submit(() -> {
       try {
+        SecurityContextHolder.setContext(context);
+
         boolean isCompleted = false;
         while (!isCompleted && !deferredResult.isSetOrExpired()) {
           StoreVoiceStatusResponse response = storeService.getVoiceStatus(storeId);
@@ -133,6 +138,8 @@ public class StoreController {
         }
       } catch (InterruptedException e) {
         deferredResult.setErrorResult(new TTSGenerationException());
+      } finally {
+        SecurityContextHolder.clearContext();
       }
     });
 
