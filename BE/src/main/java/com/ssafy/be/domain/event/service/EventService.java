@@ -1,7 +1,9 @@
 package com.ssafy.be.domain.event.service;
 
 import com.ssafy.be.domain.event.dto.request.EventSearchRequest;
+import com.ssafy.be.domain.event.dto.request.EventStatsRequest;
 import com.ssafy.be.domain.event.dto.response.EventListResponse;
+import com.ssafy.be.domain.event.dto.response.EventStatsResponse;
 import com.ssafy.be.domain.event.entity.Event;
 import com.ssafy.be.domain.event.entity.EventCategory;
 import com.ssafy.be.domain.event.repository.EventRepository;
@@ -10,7 +12,9 @@ import com.ssafy.be.domain.store.exception.StoreAccessDeniedException;
 import com.ssafy.be.domain.store.exception.StoreNotFoundException;
 import com.ssafy.be.domain.store.repository.StoreRepository;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -47,6 +51,45 @@ public class EventService {
     return EventListResponse.builder()
         .hasNext(eventSlice.hasNext()) // Slice가 제공하는 hasNext() 사용
         .events(eventDtos)
+        .build();
+  }
+
+  public EventStatsResponse getEventStats(Long userId, Long storeId, EventStatsRequest request) {
+    // 1. 권한 체크 (본인 점포인지)
+    Store store = storeRepository.findById(storeId)
+        .orElseThrow(() -> new StoreNotFoundException());
+    if (!store.getUser().getUserId().equals(userId)) {
+      throw new StoreAccessDeniedException();
+    }
+
+    // 2. 시간 범위 설정 (기본값: 전체 기간 또는 요청된 기간)
+    LocalDateTime start = request.getStartDate() != null ? request.getStartDate().atStartOfDay() : LocalDateTime.of(2000, 1, 1, 0, 0);
+    LocalDateTime end = request.getEndDate() != null ? request.getEndDate().atTime(23, 59, 59) : LocalDateTime.now();
+
+    // 3. DB에서 카테고리별 Count 조회
+    List<Object[]> results = eventRepository.findStatsByStore(storeId, start, end);
+
+    // 4. 결과를 Map으로 변환하여 처리하기 쉽게 만듦
+    Map<EventCategory, Long> statsMap = results.stream()
+        .collect(Collectors.toMap(
+            result -> (EventCategory) result[0],
+            result -> (Long) result[1]
+        ));
+
+    // 5. 모든 카테고리에 대해 데이터 생성 (0건인 항목 포함)
+    List<EventStatsResponse.CategoryStat> stats = Arrays.stream(EventCategory.values())
+        .map(category -> new EventStatsResponse.CategoryStat(
+            category.name(),
+            statsMap.getOrDefault(category, 0L) // 없으면 0건
+        ))
+        .collect(Collectors.toList());
+
+    // 6. 전체 개수 계산 및 반환 [cite: 157]
+    int totalCount = stats.stream().mapToInt(s -> s.getCount().intValue()).sum();
+
+    return EventStatsResponse.builder()
+        .totalCount(totalCount)
+        .stats(stats)
         .build();
   }
 

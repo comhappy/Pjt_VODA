@@ -1,7 +1,9 @@
 package com.ssafy.be.domain.event.controller;
 
 import com.ssafy.be.domain.event.dto.request.EventSearchRequest;
+import com.ssafy.be.domain.event.dto.request.EventStatsRequest;
 import com.ssafy.be.domain.event.dto.response.EventListResponse;
+import com.ssafy.be.domain.event.dto.response.EventStatsResponse;
 import com.ssafy.be.domain.event.service.EventService;
 import com.ssafy.be.global.common.template.ResTemplate;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +33,21 @@ public class EventController {
     return ResponseEntity.ok(ResTemplate.success(
         HttpStatus.OK,
         "사건 기록 조회가 완료되었습니다.",
+        response
+    ));
+  }
+
+  @GetMapping("/stores/{storeId}/stats")
+  public ResponseEntity<ResTemplate<EventStatsResponse>> getEventStats(
+      @AuthenticationPrincipal Long userId,
+      @PathVariable Long storeId,
+      @ModelAttribute EventStatsRequest request
+  ) {
+    EventStatsResponse response = eventService.getEventStats(userId, storeId, request);
+
+    return ResponseEntity.ok(ResTemplate.success(
+        HttpStatus.OK,
+        "사건 유형별 통계 조회가 완료되었습니다.", // [cite: 155]
         response
     ));
   }
