@@ -1,10 +1,5 @@
 import { create } from 'zustand'
-
-// 오늘 날짜 (YYYY-MM-DD)
-const getToday = () => {
-  const today = new Date()
-  return today.toISOString().split('T')[0]
-}
+import { getToday } from '@/shared/lib'
 
 export const useEventFilterStore = create((set) => ({
   // 필터 상태

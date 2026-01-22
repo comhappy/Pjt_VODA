@@ -3,6 +3,7 @@ import Header from '@/widgets/header/ui/Header'
 import Sidebar from '@/widgets/sidebar/ui/Sidebar'
 import { TimelineBlock } from '@/widgets/timeline-block'
 import { FilterButtons } from '@/shared/ui'
+import { formatDateDisplay } from '@/shared/lib'
 import {
   useEventStats,
   useEventList,
@@ -21,10 +22,7 @@ function TimelinePage() {
   const { activeFilter, startDate, endDate, setActiveFilter } = useEventFilterStore()
 
   // 오늘 날짜 포맷 (표시용)
-  const todayDisplay = useMemo(() => {
-    const today = new Date()
-    return `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}`
-  }, [])
+  const todayDisplay = useMemo(() => formatDateDisplay(), [])
 
   // API: 통계 조회 (필터 버튼 count용)
   const { data: statsData, isLoading: statsLoading } = useEventStats(storeId, {

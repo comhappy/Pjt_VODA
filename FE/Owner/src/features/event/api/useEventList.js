@@ -1,7 +1,8 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { getEventList } from './eventApi'
+import { EVENT_PAGE_SIZE } from '@/shared/config'
 
-export const useEventList = (storeId, { type, startDate, endDate, size = 10 } = {}) => {
+export const useEventList = (storeId, { type, startDate, endDate, size = EVENT_PAGE_SIZE } = {}) => {
   return useInfiniteQuery({
     queryKey: ['eventList', storeId, type, startDate, endDate],
     queryFn: ({ pageParam }) =>

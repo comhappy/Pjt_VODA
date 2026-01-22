@@ -1,3 +1,5 @@
+import { formatTime } from '@/shared/lib'
+
 /**
  * API category → 프론트 type 매핑
  */
@@ -31,15 +33,6 @@ const categoryToLabel = {
 }
 
 /**
- * 시간 추출 (createdAt → HH:mm)
- */
-const extractTime = (createdAt) => {
-  if (!createdAt) return ''
-  const date = new Date(createdAt)
-  return date.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false })
-}
-
-/**
  * 지속시간 포맷 (초 → "N분" 또는 "N시간 M분")
  */
 const formatDuration = (seconds) => {
@@ -56,7 +49,7 @@ const formatDuration = (seconds) => {
  */
 export const mapEventToUI = (event) => ({
   id: event.eventId,
-  time: extractTime(event.createdAt),
+  time: formatTime(event.createdAt),
   type: categoryToType[event.category] || 'normal',
   title: categoryToLabel[event.category] || event.category,
   score: event.aiScore,
