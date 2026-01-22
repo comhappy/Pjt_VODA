@@ -30,12 +30,12 @@ public class JwtTokenProvider {
     this.refreshTokenExpiration = refreshExpiration;
   }
 
-  public String createAccessToken(String email) {
-    return createToken(email, accessTokenExpiration);
+  public String createAccessToken(Long userId) {
+    return createToken(userId, accessTokenExpiration);
   }
 
   public String createRefreshToken() {
-    return createToken("", refreshTokenExpiration);
+    return createToken(null, refreshTokenExpiration);
   }
 
   // 토큰 유효성 검사
@@ -62,22 +62,28 @@ public class JwtTokenProvider {
   }
 
   // 토큰에서 이메일 추출
-  public String getEmail(String token) {
-    return Jwts.parser()
+  public Long getUserId(String token) {
+    String subject = Jwts.parser()
         .verifyWith(key)
         .build()
         .parseSignedClaims(token)
         .getPayload()
         .getSubject();
+
+    // Refresh Token 등 userId가 없는 경우 대비
+    if (subject == null || subject.isEmpty()) {
+      return null;
+    }
+    return Long.parseLong(subject);
   }
 
   // 토큰 생성 공통 메서드
-  private String createToken(String email, Duration expireTime) {
+  private String createToken(Long userId, Duration expireTime) {
     Instant now = Instant.now();
     Instant expiration = now.plus(expireTime);
 
     return Jwts.builder()
-        .subject(email)
+        .subject(userId != null ? String.valueOf(userId) : "")
         .issuedAt(Date.from(now))
         .expiration(Date.from(expiration))
         .signWith(key)
