@@ -1,5 +1,6 @@
 package com.ssafy.be.domain.store.controller;
 
+import com.ssafy.be.domain.store.dto.request.StoreSettingUpdateRequest;
 import com.ssafy.be.domain.store.dto.response.StoreSettingDetailResponse;
 import com.ssafy.be.domain.store.dto.response.StoreSummaryResponse;
 import com.ssafy.be.domain.store.service.StoreService;
@@ -11,7 +12,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -30,9 +33,9 @@ public class StoreController {
     return ResTemplate.success(HttpStatus.OK, "점포 목록 조회가 완료되었습니다.", response);
   }
 
-  @GetMapping("/{storeId}/settings") // [cite: 103]
+  @GetMapping("/{storeId}/settings")
   public ResTemplate<StoreSettingDetailResponse> getStoreSettingDetail(
-      @PathVariable Long storeId, // [cite: 118]
+      @PathVariable Long storeId,
       Principal principal
   ) {
     Long userId = Long.parseLong(principal.getName());
@@ -40,6 +43,21 @@ public class StoreController {
     return ResTemplate.success(
         HttpStatus.OK,
         "점포 설정 및 목록 조회가 완료되었습니다.",
+        response
+    );
+  }
+
+  @PatchMapping("/{storeId}/settings") //
+  public ResTemplate<StoreSettingDetailResponse> updateStoreSetting(
+      @PathVariable Long storeId, // [cite: 223, 224]
+      @RequestBody StoreSettingUpdateRequest request, // [cite: 210, 228]
+      Principal principal
+  ) {
+    Long userId = Long.parseLong(principal.getName());
+    StoreSettingDetailResponse response = storeService.updateStoreSetting(userId, storeId, request);
+    return ResTemplate.success(
+        HttpStatus.OK,
+        "점포 설정이 업데이트되었습니다.",
         response
     );
   }

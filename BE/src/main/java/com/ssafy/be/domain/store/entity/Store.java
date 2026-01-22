@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalTime;
+import org.springframework.cglib.core.Local;
 
 @Entity
 @Table(name = "stores")
@@ -54,6 +55,14 @@ public class Store extends BaseEntity {
   @JoinColumn(name = "user_id", nullable = false)
   private User user;
 
+  public void updateName(String name) {
+    this.name = name;
+  }
+
+  public void updateLocation(String location) {
+    this.location = location;
+  }
+
   public void updateGreetingVoice(String msg, String url) {
     this.greetingMsg = msg;
     this.greetingVoiceUrl = url;
@@ -67,5 +76,25 @@ public class Store extends BaseEntity {
   public void updateLongTermStayVoice(String msg, String url) {
     this.longTermStayMsg = msg;
     this.longTermStayVoiceUrl = url;
+  }
+
+  public void updateRealtimeAlarm(Boolean enable) {
+    this.enableRealtimeAlarm = enable;
+  }
+
+  public void updateCustomerCall(Boolean enable) {
+    this.enableCustomerCall = enable;
+  }
+
+  public void updateCallStartTime(LocalTime time) {
+    this.callStartTime = time;
+  }
+
+  public void updateCallEndTime(LocalTime time) {
+    this.callEndTime = time;
+  }
+
+  public void delete() {
+    this.isDeleted = true;
   }
 }

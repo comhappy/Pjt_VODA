@@ -1,5 +1,6 @@
 package com.ssafy.be.domain.store.service;
 
+import com.ssafy.be.domain.store.dto.request.StoreSettingUpdateRequest;
 import com.ssafy.be.domain.store.dto.response.StoreSettingDetailResponse;
 import com.ssafy.be.domain.store.dto.response.StoreSummaryResponse;
 import com.ssafy.be.domain.store.entity.Store;
@@ -68,5 +69,43 @@ public class StoreService {
         .currentStore(currentDetail)
         .myStores(myStores)
         .build();
+  }
+
+  @Transactional
+  public StoreSettingDetailResponse updateStoreSetting(Long userId, Long storeId, StoreSettingUpdateRequest request) {
+    // 1. 점포 조회 및 권한 검증
+    Store store = storeRepository.findById(storeId)
+        .orElseThrow(() -> new StoreNotFoundException("점포를 찾을 수 없습니다."));
+
+    if (!store.getUser().getUserId().equals(userId)) {
+      throw new StoreAccessDeniedException("해당 점포에 대한 수정 권한이 없습니다.");
+    }
+
+    // 2. 필드 업데이트 (null이 아닌 값만 업데이트)
+    if (request.getName() != null) store.updateName(request.getName());
+    if (request.getLocation() != null) store.updateLocation(request.getLocation());
+
+    // 메시지 수정 시 voiceUrl은 null 처리
+    if (request.getGreetingMsg() != null) {
+      store.updateGreetingVoice(request.getGreetingMsg(), null);
+    }
+    if (request.getSuspiciousMsg() != null) {
+      store.updateSuspiciousVoice(request.getSuspiciousMsg(), null);
+    }
+    if (request.getLongTermStayMsg() != null) {
+      store.updateLongTermStayVoice(request.getLongTermStayMsg(), null);
+    }
+
+    if (request.getEnableRealtimeAlarm() != null) {
+      store.updateRealtimeAlarm(request.getEnableRealtimeAlarm());
+    }
+    if (request.getEnableCustomerCall() != null) {
+      store.updateCustomerCall(request.getEnableCustomerCall());
+    }
+    if (request.getCallStartTime() != null) store.updateCallStartTime(request.getCallStartTime());
+    if (request.getCallEndTime() != null) store.updateCallEndTime(request.getCallEndTime());
+
+    // 3. 수정 후 상세 정보 반환 (기존 상세 조회 DTO 재사용)
+    return getStoreSettingDetail(userId, storeId);
   }
 }
