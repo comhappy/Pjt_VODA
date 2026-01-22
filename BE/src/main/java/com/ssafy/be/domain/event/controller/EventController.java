@@ -1,0 +1,37 @@
+package com.ssafy.be.domain.event.controller;
+
+import com.ssafy.be.domain.event.dto.request.EventSearchRequest;
+import com.ssafy.be.domain.event.dto.response.EventListResponse;
+import com.ssafy.be.domain.event.service.EventService;
+import com.ssafy.be.global.common.template.ResTemplate;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/events")
+@RequiredArgsConstructor
+public class EventController {
+  private final EventService eventService;
+
+  @GetMapping("/stores/{storeId}")
+  public ResponseEntity<ResTemplate<EventListResponse>> getEvents(
+      @AuthenticationPrincipal Long userId,
+      @PathVariable Long storeId,
+      @ModelAttribute EventSearchRequest request
+  ) {
+    EventListResponse response = eventService.getEvents(userId, storeId, request);
+
+    return ResponseEntity.ok(ResTemplate.success(
+        HttpStatus.OK,
+        "사건 기록 조회가 완료되었습니다.",
+        response
+    ));
+  }
+}

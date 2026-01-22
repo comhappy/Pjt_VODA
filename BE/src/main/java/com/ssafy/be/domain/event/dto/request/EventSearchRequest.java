@@ -1,0 +1,23 @@
+package com.ssafy.be.domain.event.dto.request;
+
+import java.time.LocalDate;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.springframework.format.annotation.DateTimeFormat;
+
+@Getter
+@Setter
+@NoArgsConstructor
+public class EventSearchRequest {
+  private String type;          // ALL, THEFT, MISMATCH, LONGTERM, NORMAL
+
+  @DateTimeFormat(pattern = "yyyy-MM-dd")
+  private LocalDate startDate;  // YYYY-MM-DD
+
+  @DateTimeFormat(pattern = "yyyy-MM-dd")
+  private LocalDate endDate;    // YYYY-MM-DD
+
+  private Long lastEventId;     // 마지막으로 조회된 ID (커서)
+  private Integer size = 10;    // 기본값 10
+}
