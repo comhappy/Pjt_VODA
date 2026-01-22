@@ -2,7 +2,8 @@ package com.ssafy.be.domain.event.controller;
 
 import com.ssafy.be.domain.event.dto.request.EventSearchRequest;
 import com.ssafy.be.domain.event.dto.request.EventStatsRequest;
-import com.ssafy.be.domain.event.dto.response.EventListResponse;
+import com.ssafy.be.domain.event.dto.response.EventDetailResponse;
+import com.ssafy.be.domain.event.dto.response.EventSearchResponse;
 import com.ssafy.be.domain.event.dto.response.EventStatsResponse;
 import com.ssafy.be.domain.event.service.EventService;
 import com.ssafy.be.global.common.template.ResTemplate;
@@ -23,12 +24,12 @@ public class EventController {
   private final EventService eventService;
 
   @GetMapping("/stores/{storeId}")
-  public ResponseEntity<ResTemplate<EventListResponse>> getEvents(
+  public ResponseEntity<ResTemplate<EventSearchResponse>> getEvents(
       @AuthenticationPrincipal Long userId,
       @PathVariable Long storeId,
       @ModelAttribute EventSearchRequest request
   ) {
-    EventListResponse response = eventService.getEvents(userId, storeId, request);
+    EventSearchResponse response = eventService.getEvents(userId, storeId, request);
 
     return ResponseEntity.ok(ResTemplate.success(
         HttpStatus.OK,
@@ -47,8 +48,18 @@ public class EventController {
 
     return ResponseEntity.ok(ResTemplate.success(
         HttpStatus.OK,
-        "사건 유형별 통계 조회가 완료되었습니다.", // [cite: 155]
+        "사건 유형별 통계 조회가 완료되었습니다.",
         response
     ));
+  }
+
+  @GetMapping("/{eventId}")
+  public ResponseEntity<ResTemplate<EventDetailResponse>> getEventDetail(
+      @AuthenticationPrincipal Long userId,
+      @PathVariable Long eventId
+  ) {
+    EventDetailResponse response = eventService.getEventDetail(userId, eventId);
+    return ResponseEntity.ok(ResTemplate.success(
+        HttpStatus.OK, "사건 상세 조회가 완료되었습니다.", response));
   }
 }

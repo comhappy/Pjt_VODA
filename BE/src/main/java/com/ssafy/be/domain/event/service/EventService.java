@@ -2,10 +2,12 @@ package com.ssafy.be.domain.event.service;
 
 import com.ssafy.be.domain.event.dto.request.EventSearchRequest;
 import com.ssafy.be.domain.event.dto.request.EventStatsRequest;
-import com.ssafy.be.domain.event.dto.response.EventListResponse;
+import com.ssafy.be.domain.event.dto.response.EventDetailResponse;
+import com.ssafy.be.domain.event.dto.response.EventSearchResponse;
 import com.ssafy.be.domain.event.dto.response.EventStatsResponse;
 import com.ssafy.be.domain.event.entity.Event;
 import com.ssafy.be.domain.event.entity.EventCategory;
+import com.ssafy.be.domain.event.exception.EventNotFoundException;
 import com.ssafy.be.domain.event.repository.EventRepository;
 import com.ssafy.be.domain.store.entity.Store;
 import com.ssafy.be.domain.store.exception.StoreAccessDeniedException;
@@ -30,7 +32,7 @@ public class EventService {
   private final EventRepository eventRepository;
   private final StoreRepository storeRepository;
 
-  public EventListResponse getEvents(Long userId, Long storeId, EventSearchRequest request) {
+  public EventSearchResponse getEvents(Long userId, Long storeId, EventSearchRequest request) {
     LocalDateTime start = request.getStartDate() != null ? request.getStartDate().atStartOfDay() : LocalDateTime.of(2000, 1, 1, 0, 0);
     LocalDateTime end = request.getEndDate() != null ? request.getEndDate().atTime(23, 59, 59) : LocalDateTime.now();
     EventCategory category = (request.getType() == null || "ALL".equals(request.getType())) ? null : EventCategory.valueOf(request.getType());
@@ -44,11 +46,11 @@ public class EventService {
     );
 
     // 2. DTO 변환 및 Slice 메서드 활용
-    List<EventListResponse.EventDetailResponse> eventDtos = eventSlice.getContent().stream()
-        .map(this::mapToDto)
+    List<EventDetailResponse> eventDtos = eventSlice.getContent().stream()
+        .map(this::toDetailResponse)
         .collect(Collectors.toList());
 
-    return EventListResponse.builder()
+    return EventSearchResponse.builder()
         .hasNext(eventSlice.hasNext()) // Slice가 제공하는 hasNext() 사용
         .events(eventDtos)
         .build();
@@ -93,20 +95,34 @@ public class EventService {
         .build();
   }
 
-  private EventListResponse.EventDetailResponse mapToDto(Event e) {
-    return EventListResponse.EventDetailResponse.builder()
+  // 1. 사건 상세 조회 [cite: 115]
+  public EventDetailResponse getEventDetail(Long userId, Long eventId) {
+    Event event = eventRepository.findEventWithVideoAndStore(eventId)
+        .orElseThrow(() -> new EventNotFoundException()); // 404 [cite: 183-184]
+
+    // 본인 점포의 사건인지 권한 확인 [cite: 178]
+    if (!event.getStore().getUser().getUserId().equals(userId)) {
+      throw new StoreAccessDeniedException(); // 403
+    }
+
+    return toDetailResponse(event);
+  }
+
+  //
+  private EventDetailResponse toDetailResponse(Event e) {
+    return EventDetailResponse.builder()
         .eventId(e.getEventId())
         .category(e.getCategory().name())
         .aiMessage(e.getAiMessage())
         .aiScore(e.getAiScore())
         .createdAt(e.getCreatedAt())
+        .videoStartDateTime(e.getVideo().getStartDateTime())
+        .videoId(e.getVideo().getVideoId())
+        .videoUrl(e.getVideo().getVideoUrl())
+        .duration(e.getVideo().getDuration())
         .startOffset(e.getStartOffset())
         .endOffset(e.getEndOffset())
         .thumbnailUrl(e.getThumbnailUrl())
-        .videoId(e.getVideo().getVideoId())
-        .videoUrl(e.getVideo().getVideoUrl())
-        .videoStartDateTime(e.getVideo().getStartDateTime())
-        .duration(e.getVideo().getDuration())
         .build();
   }
 }
