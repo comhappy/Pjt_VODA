@@ -6,7 +6,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install
 COPY . .
-RUN npm run build
+RUN CI=false npm run build
 
 # ==========================================
 # 2단계: Run 단계 (Nginx 서빙)

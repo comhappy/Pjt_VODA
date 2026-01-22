@@ -44,7 +44,13 @@ public class User extends BaseEntity {
   @Column(length = 500)
   private String refreshToken;
 
+  @OneToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "main_store_id")
+  private Store mainStore;
+
   public void updateRefreshToken(String refreshToken) {
     this.refreshToken = refreshToken;
   }
+
+  public void updateMainStore(Store store) { this.mainStore = store; }
 }
