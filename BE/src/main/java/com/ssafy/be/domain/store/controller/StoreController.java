@@ -17,6 +17,7 @@ import java.util.concurrent.ForkJoinPool;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.concurrent.DelegatingSecurityContextRunnable;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -102,7 +103,6 @@ public class StoreController {
     );
   }
 
-  // DeferredResult를 사용하여 30초간 대기하는 로직을 구현 (Long Polling)
   @GetMapping("/{storeId}/voice-status")
   public DeferredResult<ResTemplate<StoreVoiceStatusResponse>> getVoiceStatus(
       @PathVariable Long storeId
@@ -110,16 +110,16 @@ public class StoreController {
     // 30초(30,000ms) 타임아웃 설정
     DeferredResult<ResTemplate<StoreVoiceStatusResponse>> deferredResult = new DeferredResult<>(30000L);
 
+    // 1. 현재 스레드의 SecurityContext 캡처 (메인 스레드의 로그인 정보)
     SecurityContext context = SecurityContextHolder.getContext();
-    // 타임아웃 발생 시 처리
+
     deferredResult.onTimeout(() ->
         deferredResult.setErrorResult(new TTSTimeoutException())
     );
 
-    // 비동기 작업으로 상태 체크
-    ForkJoinPool.commonPool().submit(() -> {
+    // 2. 비동기 작업 정의
+    Runnable task = () -> {
       try {
-        SecurityContextHolder.setContext(context);
 
         boolean isCompleted = false;
         while (!isCompleted && !deferredResult.isSetOrExpired()) {
@@ -133,15 +133,21 @@ public class StoreController {
             ));
             isCompleted = true;
           } else {
-            Thread.sleep(2000); // 2초 간격으로 DB 확인 (폴링 간격)
+            Thread.sleep(2000); // 2초 폴링
           }
         }
       } catch (InterruptedException e) {
+        // 스레드 인터럽트 발생 시 처리
+        Thread.currentThread().interrupt(); // 인터럽트 상태 복구 권장
         deferredResult.setErrorResult(new TTSGenerationException());
-      } finally {
-        SecurityContextHolder.clearContext();
       }
-    });
+    };
+
+    // 3. DelegatingSecurityContextRunnable로 감싸기
+    DelegatingSecurityContextRunnable wrappedTask = new DelegatingSecurityContextRunnable(task, context);
+
+    // 4. 실행
+    ForkJoinPool.commonPool().submit(wrappedTask);
 
     return deferredResult;
   }
