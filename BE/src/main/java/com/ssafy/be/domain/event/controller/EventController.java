@@ -5,6 +5,7 @@ import com.ssafy.be.domain.event.dto.request.EventStatsRequest;
 import com.ssafy.be.domain.event.dto.response.EventDetailResponse;
 import com.ssafy.be.domain.event.dto.response.EventSearchResponse;
 import com.ssafy.be.domain.event.dto.response.EventStatsResponse;
+import com.ssafy.be.domain.event.dto.response.MismatchResponse;
 import com.ssafy.be.domain.event.service.EventService;
 import com.ssafy.be.global.common.template.ResTemplate;
 import lombok.RequiredArgsConstructor;
@@ -61,5 +62,19 @@ public class EventController {
     EventDetailResponse response = eventService.getEventDetail(userId, eventId);
     return ResponseEntity.ok(ResTemplate.success(
         HttpStatus.OK, "사건 상세 조회가 완료되었습니다.", response));
+  }
+
+  @GetMapping("/{eventId}/mismatch")
+  public ResponseEntity<ResTemplate<MismatchResponse>> getMismatchResults(
+      @AuthenticationPrincipal Long userId,
+      @PathVariable Long eventId
+  ) {
+    MismatchResponse response = eventService.getMismatchResults(userId, eventId);
+
+    return ResponseEntity.ok(ResTemplate.success(
+        HttpStatus.OK,
+        "품목 대조 결과 조회가 완료되었습니다.",
+        response
+    ));
   }
 }

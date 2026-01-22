@@ -48,4 +48,12 @@ public interface EventRepository extends JpaRepository<Event, Long> {
       "JOIN FETCH e.store s " +
       "WHERE e.eventId = :eventId")
   Optional<Event> findEventWithVideoAndStore(@Param("eventId") Long eventId);
+
+  // 4. 품목 대조 결과 조회
+  @Query("SELECT e FROM Event e " +
+      "JOIN FETCH e.store s " +
+      "LEFT JOIN FETCH e.aiDetectionItems ai " +
+      "LEFT JOIN FETCH ai.product p " +
+      "WHERE e.eventId = :eventId")
+  Optional<Event> findEventWithMismatchItems(@Param("eventId") Long eventId);
 }

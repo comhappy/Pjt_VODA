@@ -5,6 +5,7 @@ import com.ssafy.be.domain.event.dto.request.EventStatsRequest;
 import com.ssafy.be.domain.event.dto.response.EventDetailResponse;
 import com.ssafy.be.domain.event.dto.response.EventSearchResponse;
 import com.ssafy.be.domain.event.dto.response.EventStatsResponse;
+import com.ssafy.be.domain.event.dto.response.MismatchResponse;
 import com.ssafy.be.domain.event.entity.Event;
 import com.ssafy.be.domain.event.entity.EventCategory;
 import com.ssafy.be.domain.event.exception.EventNotFoundException;
@@ -108,7 +109,32 @@ public class EventService {
     return toDetailResponse(event);
   }
 
-  //
+  public MismatchResponse getMismatchResults(Long userId, Long eventId) {
+    // 1. 사건 존재 확인
+    Event event = eventRepository.findEventWithVideoAndStore(eventId)
+        .orElseThrow(() -> new EventNotFoundException());
+
+    // 2. 권한 확인
+    if (!event.getStore().getUser().getUserId().equals(userId)) {
+      throw new StoreAccessDeniedException();
+    }
+
+    // 3. 데이터 조회 및 매핑 (count != aiCount 로직 포함)
+    List<MismatchResponse.MismatchItemResponse> itemDtos = event.getAiDetectionItems().stream()
+        .map(item -> MismatchResponse.MismatchItemResponse.builder()
+            .name(item.getProduct().getName())
+            .count(item.getCount())
+            .aiCount(item.getAiCount())
+            .barcode(item.getProduct().getBarcode())
+            .isMismatch(item.getCount() != item.getAiCount())
+            .build())
+        .collect(Collectors.toList());
+
+    return MismatchResponse.builder()
+        .items(itemDtos)
+        .build();
+  }
+
   private EventDetailResponse toDetailResponse(Event e) {
     return EventDetailResponse.builder()
         .eventId(e.getEventId())
