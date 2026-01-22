@@ -51,7 +51,7 @@ public class AuthService {
     User savedUser = userRepository.save(user);
 
     String accessToken = jwtTokenProvider.createAccessToken(savedUser.getUserId());
-    String refreshToken = jwtTokenProvider.createRefreshToken();
+    String refreshToken = jwtTokenProvider.createRefreshToken(savedUser.getUserId());
 
     savedUser.updateRefreshToken(refreshToken);
 
@@ -82,7 +82,7 @@ public class AuthService {
 
     // 3. 토큰 생성 (더미)
     String accessToken = jwtTokenProvider.createAccessToken(user.getUserId());
-    String refreshToken = jwtTokenProvider.createRefreshToken();
+    String refreshToken = jwtTokenProvider.createRefreshToken(user.getUserId());
 
     user.updateRefreshToken(refreshToken);
 
@@ -151,7 +151,7 @@ public class AuthService {
 
     // 3. 새 토큰 생성 및 저장
     String newAccessToken = jwtTokenProvider.createAccessToken(user.getUserId());
-    String newRefreshToken = jwtTokenProvider.createRefreshToken();
+    String newRefreshToken = jwtTokenProvider.createRefreshToken(user.getUserId());
     user.updateRefreshToken(newRefreshToken);
 
     // 4. 응답 반환
