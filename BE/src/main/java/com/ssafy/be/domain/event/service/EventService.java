@@ -36,7 +36,7 @@ public class EventService {
   public EventSearchResponse getEvents(Long userId, Long storeId, EventSearchRequest request) {
     LocalDateTime start = request.getStartDate() != null ? request.getStartDate().atStartOfDay() : LocalDateTime.of(2000, 1, 1, 0, 0);
     LocalDateTime end = request.getEndDate() != null ? request.getEndDate().atTime(23, 59, 59) : LocalDateTime.now();
-    EventCategory category = (request.getType() == null || "ALL".equals(request.getType())) ? null : EventCategory.valueOf(request.getType());
+    EventCategory category = request.getType();
 
     // Pageable 생성
     PageRequest pageRequest = PageRequest.of(0, request.getSize());

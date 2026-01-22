@@ -1,5 +1,6 @@
 package com.ssafy.be.domain.event.dto.request;
 
+import com.ssafy.be.domain.event.entity.EventCategory;
 import java.time.LocalDate;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -10,7 +11,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 @Setter
 @NoArgsConstructor
 public class EventSearchRequest {
-  private String type;          // ALL, THEFT, MISMATCH, LONGTERM, NORMAL
+  private EventCategory type;   // THEFT, MISMATCH, LONGTERM, NORMAL
 
   @DateTimeFormat(pattern = "yyyy-MM-dd")
   private LocalDate startDate;  // YYYY-MM-DD
