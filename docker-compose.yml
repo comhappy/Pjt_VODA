@@ -24,6 +24,7 @@ services:
       context: ./BE
       dockerfile: Dockerfile
     container_name: voda-be
+    restart: on-failure
     ports:
       - "8080:8080"
     depends_on:
