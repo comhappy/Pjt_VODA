@@ -7,6 +7,7 @@ import com.ssafy.be.domain.store.dto.response.StoreCreateResponse;
 import com.ssafy.be.domain.store.dto.response.StoreDeleteResponse;
 import com.ssafy.be.domain.store.dto.response.StoreSettingDetailResponse;
 import com.ssafy.be.domain.store.dto.response.StoreSummaryResponse;
+import com.ssafy.be.domain.store.dto.response.StoreVoiceStatusResponse;
 import com.ssafy.be.domain.store.entity.Store;
 import com.ssafy.be.domain.store.exception.StoreAccessDeniedException;
 import com.ssafy.be.domain.store.exception.StoreNotFoundException;
@@ -153,5 +154,24 @@ public class StoreService {
     store.delete();
 
     return new StoreDeleteResponse(storeId);
+  }
+
+  @Transactional(readOnly = true)
+  public StoreVoiceStatusResponse getVoiceStatus(Long storeId) {
+    Store store = storeRepository.findById(storeId)
+        .orElseThrow(() -> new StoreNotFoundException());
+
+    // 모든 URL이 null이 아니어야 완료된 것으로 간주
+    if (store.getGreetingVoiceUrl() == null ||
+        store.getSuspiciousVoiceUrl() == null ||
+        store.getLongTermStayVoiceUrl() == null) {
+      return null; // 아직 생성 중
+    }
+
+    return StoreVoiceStatusResponse.builder()
+        .greetingVoiceUrl(store.getGreetingVoiceUrl())
+        .suspiciousVoiceUrl(store.getSuspiciousVoiceUrl())
+        .longTermStayVoiceUrl(store.getLongTermStayVoiceUrl())
+        .build();
   }
 }

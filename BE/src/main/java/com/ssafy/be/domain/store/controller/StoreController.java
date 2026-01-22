@@ -6,10 +6,14 @@ import com.ssafy.be.domain.store.dto.response.StoreCreateResponse;
 import com.ssafy.be.domain.store.dto.response.StoreDeleteResponse;
 import com.ssafy.be.domain.store.dto.response.StoreSettingDetailResponse;
 import com.ssafy.be.domain.store.dto.response.StoreSummaryResponse;
+import com.ssafy.be.domain.store.dto.response.StoreVoiceStatusResponse;
+import com.ssafy.be.domain.store.exception.TTSGenerationException;
+import com.ssafy.be.domain.store.exception.TTSTimeoutException;
 import com.ssafy.be.domain.store.service.StoreService;
 import com.ssafy.be.global.common.template.ResTemplate;
 import java.security.Principal;
 import java.util.List;
+import java.util.concurrent.ForkJoinPool;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +26,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.context.request.async.DeferredResult;
 
 @RestController
 @RequestMapping("/stores")
@@ -52,10 +57,10 @@ public class StoreController {
     );
   }
 
-  @PatchMapping("/{storeId}/settings") //
+  @PatchMapping("/{storeId}/settings")
   public ResTemplate<StoreSettingDetailResponse> updateStoreSetting(
-      @PathVariable Long storeId, // [cite: 223, 224]
-      @RequestBody StoreSettingUpdateRequest request, // [cite: 210, 228]
+      @PathVariable Long storeId,
+      @RequestBody StoreSettingUpdateRequest request,
       Principal principal
   ) {
     Long userId = Long.parseLong(principal.getName());
@@ -90,8 +95,47 @@ public class StoreController {
     StoreDeleteResponse response = storeService.deleteStore(userId, storeId);
     return ResTemplate.success(
         HttpStatus.OK,
-        "점포 삭제가 완료되었습니다.", //
+        "점포 삭제가 완료되었습니다.",
         response
     );
+  }
+
+  // DeferredResult를 사용하여 30초간 대기하는 로직을 구현 (Long Polling)
+  @GetMapping("/{storeId}/voice-status")
+  public DeferredResult<ResTemplate<StoreVoiceStatusResponse>> getVoiceStatus(
+      @PathVariable Long storeId
+  ) {
+    // 30초(30,000ms) 타임아웃 설정
+    DeferredResult<ResTemplate<StoreVoiceStatusResponse>> deferredResult = new DeferredResult<>(30000L);
+
+    // 타임아웃 발생 시 처리
+    deferredResult.onTimeout(() ->
+        deferredResult.setErrorResult(new TTSTimeoutException())
+    );
+
+    // 비동기 작업으로 상태 체크
+    ForkJoinPool.commonPool().submit(() -> {
+      try {
+        boolean isCompleted = false;
+        while (!isCompleted && !deferredResult.isSetOrExpired()) {
+          StoreVoiceStatusResponse response = storeService.getVoiceStatus(storeId);
+
+          if (response != null) {
+            deferredResult.setResult(ResTemplate.success(
+                HttpStatus.OK,
+                "TTS 생성이 완료되었습니다.",
+                response
+            ));
+            isCompleted = true;
+          } else {
+            Thread.sleep(2000); // 2초 간격으로 DB 확인 (폴링 간격)
+          }
+        }
+      } catch (InterruptedException e) {
+        deferredResult.setErrorResult(new TTSGenerationException());
+      }
+    });
+
+    return deferredResult;
   }
 }
