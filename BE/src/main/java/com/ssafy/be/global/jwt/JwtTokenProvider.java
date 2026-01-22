@@ -34,8 +34,8 @@ public class JwtTokenProvider {
     return createToken(userId, accessTokenExpiration);
   }
 
-  public String createRefreshToken() {
-    return createToken(null, refreshTokenExpiration);
+  public String createRefreshToken(Long userId) {
+    return createToken(userId, refreshTokenExpiration);
   }
 
   // 토큰 유효성 검사
@@ -61,7 +61,7 @@ public class JwtTokenProvider {
     }
   }
 
-  // 토큰에서 이메일 추출
+  // 토큰에서 userId 추출
   public Long getUserId(String token) {
     String subject = Jwts.parser()
         .verifyWith(key)
@@ -72,7 +72,7 @@ public class JwtTokenProvider {
 
     // Refresh Token 등 userId가 없는 경우 대비
     if (subject == null || subject.isEmpty()) {
-      return null;
+      throw new InvalidTokenException();
     }
     return Long.parseLong(subject);
   }
