@@ -1,14 +1,42 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import './Sidebar.css'
 import profileImg from '@/assets/profile.png'
+import { useLogout, useAuthStore } from '../../../features/auth'
 
 function Sidebar() {
+  const navigate = useNavigate()
+  const { mutate: logoutMutate } = useLogout()
+  const { clearAuth } = useAuthStore()
+
   const menuItems = [
     { path: '/dashboard', icon: 'fa-solid fa-house', label: '대시보드' },
     { path: '/timeline', icon: 'fa-regular fa-chart-bar', label: '사건 타임라인' },
     { path: '/records', icon: 'fa-regular fa-bell', label: '사건 기록' },
     { path: '/settings', icon: 'fa-solid fa-gear', label: '설정' },
   ]
+
+  const handleLogout = () => {
+    logoutMutate(undefined, {
+      onSuccess: () => {
+        // 서버 측 로그아웃 성공 -> 로컬 스토리지 및 상태 초기화
+        clearAuth()
+        navigate('/login')
+      },
+      onError: (error) => {
+        // 에러가 발생해도 로컬 정리는 수행
+        if (error.code === 401) {
+          // 토큰이 이미 만료됨 -> 그냥 로컬 정리만
+          clearAuth()
+          navigate('/login')
+        } else {
+          // 다른 에러의 경우에도 로그아웃 처리
+          console.error('로그아웃 에러:', error)
+          clearAuth()
+          navigate('/login')
+        }
+      }
+    })
+  }
 
   return (
     <aside className="sidebar">
@@ -43,7 +71,7 @@ function Sidebar() {
           <span>고객 호출</span>
         </button>
 
-        <button className="logout-btn">
+        <button className="logout-btn" onClick={handleLogout}>
           <i className="fa-solid fa-arrow-right-from-bracket"></i>
           <span>로그아웃</span>
         </button>

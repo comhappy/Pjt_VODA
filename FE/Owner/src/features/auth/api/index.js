@@ -103,3 +103,64 @@ export const checkEmail = async (email) => {
     throw error;
   }
 };
+
+/**
+ * 토큰 재발급 API
+ * @param {string} refreshToken - 리프레시 토큰
+ * @returns {Promise<Object>} 재발급된 토큰 (accessToken, refreshToken)
+ * @throws {Error} API 에러
+ *
+ * Error Codes:
+ * - 400: 잘못된 요청입니다
+ * - 401: 인증 정보가 유효하지 않습니다. 다시 로그인해주세요
+ * - 429: 요청이 너무 많습니다. 잠시 후 다시 시도해주세요
+ * - 500: 서버 오류입니다
+ * - 503: 서비스 불가 (서버 과부하, 유지보수 중)
+ */
+export const refreshToken = async (refreshToken) => {
+  try {
+    const response = await api.post('/auth/refresh', {
+      refreshToken,
+    });
+    return response.data;
+  } catch (error) {
+    if (error.response) {
+      const { code, message } = error.response.data;
+      const errorData = {
+        code,
+        message,
+      };
+      throw errorData;
+    }
+    throw error;
+  }
+};
+
+/**
+ * 로그아웃 API
+ * @returns {Promise<Object>} 로그아웃된 사용자 이메일
+ * @throws {Error} API 에러
+ *
+ * Error Codes:
+ * - 400: 잘못된 요청입니다
+ * - 401: 정상적인 토큰 정보가 아닙니다
+ * - 429: 요청이 너무 많습니다. 잠시 후 다시 시도해주세요
+ * - 500: 서버 오류입니다
+ * - 503: 서비스 불가 (서버 과부하, 유지보수 중)
+ */
+export const logout = async () => {
+  try {
+    const response = await api.post('/auth/logout');
+    return response.data;
+  } catch (error) {
+    if (error.response) {
+      const { code, message } = error.response.data;
+      const errorData = {
+        code,
+        message,
+      };
+      throw errorData;
+    }
+    throw error;
+  }
+};
