@@ -7,6 +7,6 @@ import { logout } from './index';
  */
 export const useLogout = () => {
   return useMutation({
-    mutationFn: () => logout(),
+    mutationFn: (email) => logout(email),
   });
 };

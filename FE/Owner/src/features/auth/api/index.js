@@ -138,7 +138,8 @@ export const refreshToken = async (refreshToken) => {
 
 /**
  * 로그아웃 API
- * @returns {Promise<Object>} 로그아웃된 사용자 이메일
+ * @param {string} email - 로그아웃할 사용자 이메일
+ * @returns {Promise<Object>} 로그아웃 응답
  * @throws {Error} API 에러
  *
  * Error Codes:
@@ -148,9 +149,11 @@ export const refreshToken = async (refreshToken) => {
  * - 500: 서버 오류입니다
  * - 503: 서비스 불가 (서버 과부하, 유지보수 중)
  */
-export const logout = async () => {
+export const logout = async (email) => {
   try {
-    const response = await api.post('/auth/logout');
+    const response = await api.post('/auth/logout', {
+      email,
+    });
     return response.data;
   } catch (error) {
     if (error.response) {

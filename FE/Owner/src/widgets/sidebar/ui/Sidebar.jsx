@@ -6,7 +6,7 @@ import { useLogout, useAuthStore } from '../../../features/auth'
 function Sidebar() {
   const navigate = useNavigate()
   const { mutate: logoutMutate } = useLogout()
-  const { clearAuth } = useAuthStore()
+  const { user, clearAuth } = useAuthStore()
 
   const menuItems = [
     { path: '/dashboard', icon: 'fa-solid fa-house', label: '대시보드' },
@@ -16,7 +16,17 @@ function Sidebar() {
   ]
 
   const handleLogout = () => {
-    logoutMutate(undefined, {
+    // useAuthStore에서 user.email 가져오기
+    const email = user?.email
+
+    if (!email) {
+      // 이메일이 없으면 그냥 로컬 정리만
+      clearAuth()
+      navigate('/login')
+      return
+    }
+
+    logoutMutate(email, {
       onSuccess: () => {
         // 서버 측 로그아웃 성공 -> 로컬 스토리지 및 상태 초기화
         clearAuth()
@@ -45,8 +55,8 @@ function Sidebar() {
           <img src={profileImg} alt="프로필" />
         </div>
         <div className="profile-info">
-          <span className="profile-name">홍길동</span>
-          <span className="profile-email">gildong@demo.com</span>
+          <span className="profile-name">{user?.name || '사용자'}</span>
+          <span className="profile-email">{user?.email || ''}</span>
         </div>
       </div>
 
