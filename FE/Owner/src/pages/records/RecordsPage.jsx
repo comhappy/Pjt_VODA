@@ -94,8 +94,13 @@ function RecordsPage() {
       count: filteredByDate.filter(record => record.type === 'theft').length,
     },
     {
+      id: 'mismatch',
+      label: '미결제 의심',
+      count: filteredByDate.filter(record => record.type === 'mismatch').length,
+    },
+    {
       id: 'longstay',
-      label: '장기거주',
+      label: '장기체류',
       count: filteredByDate.filter(record => record.type === 'longstay').length,
     },
     {
