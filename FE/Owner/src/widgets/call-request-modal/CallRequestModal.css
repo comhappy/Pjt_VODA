@@ -1,0 +1,87 @@
+.call-request-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.call-request-modal {
+  background-color: #fff;
+  border-radius: 16px;
+  padding: 40px 48px 32px;
+  min-width: 480px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+}
+
+.call-request-content {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.call-request-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid #6366F1;
+  background-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.call-request-icon i {
+  color: #6366F1;
+  font-size: 14px;
+}
+
+.call-request-message {
+  font-size: 20px;
+  font-weight: 600;
+  color: #111;
+}
+
+.call-request-actions {
+  display: flex;
+  gap: 16px;
+}
+
+.call-request-btn {
+  flex: 1;
+  padding: 14px 56px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.call-request-btn-reject {
+  background-color: #fff;
+  border: 1px solid #E5E7EB;
+  color: #666;
+}
+
+.call-request-btn-reject:hover {
+  background-color: #F9FAFB;
+}
+
+.call-request-btn-accept {
+  background-color: #6366F1;
+  border: none;
+  color: #fff;
+}
+
+.call-request-btn-accept:hover {
+  background-color: #5558E3;
+}

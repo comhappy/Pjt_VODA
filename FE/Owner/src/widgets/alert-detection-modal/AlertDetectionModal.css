@@ -1,0 +1,87 @@
+.alert-detection-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.alert-detection-modal {
+  background-color: #fff;
+  border-radius: 16px;
+  padding: 40px 48px 32px;
+  min-width: 480px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+}
+
+.alert-detection-content {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.alert-detection-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid #EF4444;
+  background-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.alert-detection-icon i {
+  color: #EF4444;
+  font-size: 14px;
+}
+
+.alert-detection-message {
+  font-size: 20px;
+  font-weight: 600;
+  color: #111;
+}
+
+.alert-detection-actions {
+  display: flex;
+  gap: 16px;
+}
+
+.alert-detection-btn {
+  flex: 1;
+  padding: 14px 56px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.alert-detection-btn-later {
+  background-color: #fff;
+  border: 1px solid #E5E7EB;
+  color: #666;
+}
+
+.alert-detection-btn-later:hover {
+  background-color: #F9FAFB;
+}
+
+.alert-detection-btn-confirm {
+  background-color: #6366F1;
+  border: none;
+  color: #fff;
+}
+
+.alert-detection-btn-confirm:hover {
+  background-color: #5558E3;
+}

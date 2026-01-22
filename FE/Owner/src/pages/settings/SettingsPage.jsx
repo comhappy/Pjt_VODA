@@ -1,0 +1,274 @@
+import { useState, useEffect, useRef } from 'react';
+import Header from '@/widgets/header/ui/Header';
+import Sidebar from '@/widgets/sidebar/ui/Sidebar';
+import {
+  StoreCard,
+  MessageInput,
+  ToggleSwitch,
+  TimeSelector,
+  CameraNameEditModal,
+} from '@/features/settings';
+import { CameraTab, CameraCard } from '@/shared/ui';
+import { useVideoStream } from '@/features/video-stream';
+import './SettingsPage.css';
+
+function VideoElement({ streamManager }) {
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    if (streamManager && videoRef.current) {
+      streamManager.addVideoElement(videoRef.current);
+    }
+  }, [streamManager]);
+
+  return <video ref={videoRef} autoPlay playsInline muted />;
+}
+
+function SettingsPage() {
+  const [activeTab, setActiveTab] = useState('store');
+
+  // 점포 목록 (임시 데이터 - 나중에 API 연동)
+  const [stores, setStores] = useState([
+    { id: 1, name: '강남점', address: '강남구 테헤란로 123' },
+    { id: 2, name: '홍대점', address: '마포구 홍익로 456' },
+  ]);
+
+  // 메시지 설정
+  const [greeting, setGreeting] = useState('어서오세요 고객님!');
+  const [suspiciousMessage, setSuspiciousMessage] = useState('');
+  const [longStayMessage, setLongStayMessage] = useState('');
+
+  // 토글 설정
+  const [isCallEnabled, setIsCallEnabled] = useState(true);
+  const [isAlarmEnabled, setIsAlarmEnabled] = useState(true);
+
+  // 시간 설정
+  const [callStartTime, setCallStartTime] = useState('21:00');
+  const [callEndTime, setCallEndTime] = useState('07:00');
+
+  // WebRTC 영상 스트리밍
+  const { subscribers, isConnected } = useVideoStream('store_105');
+
+  // 카메라 탭 선택 (streamId 기반)
+  const [activeStreamId, setActiveStreamId] = useState(null);
+
+  // 첫 번째 스트림이 들어오면 자동 선택
+  useEffect(() => {
+    if (subscribers.length > 0 && !activeStreamId) {
+      setActiveStreamId(subscribers[0].streamManager.stream.streamId);
+    }
+  }, [subscribers, activeStreamId]);
+
+  // 카메라 이름 변경 모달
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingStreamId, setEditingStreamId] = useState(null);
+
+  const tabs = [
+    { id: 'store', label: '일반' },
+    { id: 'camera', label: '카메라' },
+  ];
+
+  const handleDeleteStore = (storeId) => {
+    if (window.confirm('정말 삭제하시겠습니까?')) {
+      setStores(stores.filter((store) => store.id !== storeId));
+    }
+  };
+
+  const handleSave = () => {
+    // TODO: API 연동
+    console.log('저장:', {
+      stores,
+      greeting,
+      suspiciousMessage,
+      longStayMessage,
+      isCallEnabled,
+      isAlarmEnabled,
+      callStartTime,
+      callEndTime,
+    });
+  };
+
+  const handleEditCameraName = (streamId) => {
+    setEditingStreamId(streamId);
+    setIsModalOpen(true);
+  };
+
+  const handleSaveCameraName = (newName) => {
+    // TODO: API 연동 - 서버에 카메라 이름 저장
+    console.log('카메라 이름 변경:', { streamId: editingStreamId, newName });
+    setIsModalOpen(false);
+  };
+
+  // 현재 선택된 스트림
+  const activeSubscriber = subscribers.find(
+    (sub) => sub.streamManager.stream.streamId === activeStreamId
+  );
+
+  return (
+    <div className="settings-page">
+      <Header />
+      <Sidebar />
+
+      <main className="settings-content">
+        <div className="settings-container">
+          {/* 서브 탭 네비게이션 */}
+          <nav className="settings-tabs">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                className={`settings-tab ${activeTab === tab.id ? 'active' : ''}`}
+                onClick={() => setActiveTab(tab.id)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </nav>
+
+          {/* 탭 컨텐츠 */}
+          <div className="settings-tab-content">
+            {activeTab === 'store' && (
+              <div className="tab-panel">
+                {/* 점포 관리 섹션 */}
+                <section className="settings-section">
+                  <h2 className="section-title">점포</h2>
+                  <div className="store-cards">
+                    {stores.map((store) => (
+                      <StoreCard
+                        key={store.id}
+                        name={store.name}
+                        address={store.address}
+                        onDelete={() => handleDeleteStore(store.id)}
+                      />
+                    ))}
+                    <button className="store-add-btn">+</button>
+                  </div>
+                </section>
+
+                {/* 메시지 설정 섹션 */}
+                <section className="settings-section">
+                  <h2 className="section-title">메시지 설정</h2>
+                  <div className="message-settings">
+                    <MessageInput
+                      label="인사"
+                      value={greeting}
+                      onChange={setGreeting}
+                      placeholder="어서오세요 고객님!"
+                    />
+                    <MessageInput
+                      label="의상행동"
+                      value={suspiciousMessage}
+                      onChange={setSuspiciousMessage}
+                      placeholder="의심 행동 감지 시 표시할 메시지"
+                    />
+                    <MessageInput
+                      label="장기 거주"
+                      value={longStayMessage}
+                      onChange={setLongStayMessage}
+                      placeholder="장기 체류 감지 시 표시할 메시지"
+                    />
+                  </div>
+                </section>
+
+                {/* 고객 호출 설정 */}
+                <section className="settings-section">
+                  <div className="toggle-row">
+                    <ToggleSwitch
+                      label="고객 호출 활성화"
+                      checked={isCallEnabled}
+                      onChange={setIsCallEnabled}
+                    />
+                    {isCallEnabled && (
+                      <TimeSelector
+                        label=""
+                        startTime={callStartTime}
+                        endTime={callEndTime}
+                        onStartChange={setCallStartTime}
+                        onEndChange={setCallEndTime}
+                      />
+                    )}
+                  </div>
+                  <p className="settings-description">
+                    활성화된 시간대에 키오스크를 통해 고객이 점주에게 통화를 요청할 수 있습니다.
+                  </p>
+                </section>
+
+                {/* 실시간 알림 설정 */}
+                <section className="settings-section">
+                  <ToggleSwitch
+                    label="실시간 알림 발송"
+                    checked={isAlarmEnabled}
+                    onChange={setIsAlarmEnabled}
+                  />
+                  <p className="settings-description">
+                    절도 의심 이벤트 발생 시 실시간으로 알림을 받습니다.
+                  </p>
+                </section>
+
+                {/* 수정하기 버튼 */}
+                <div className="settings-actions">
+                  <button className="btn-save" onClick={handleSave}>
+                    수정하기
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'camera' && (
+              <div className="tab-panel">
+                {/* 카메라 관리 섹션 */}
+                <section className="settings-section">
+                  <div className="camera-tab-list">
+                    {subscribers.map((sub) => (
+                      <CameraTab
+                        key={sub.streamManager.stream.streamId}
+                        label={sub.name}
+                        isActive={activeStreamId === sub.streamManager.stream.streamId}
+                        onClick={() => setActiveStreamId(sub.streamManager.stream.streamId)}
+                        showEditButton={true}
+                        onEditClick={() => handleEditCameraName(sub.streamManager.stream.streamId)}
+                      />
+                    ))}
+                    {subscribers.length === 0 && (
+                      <span className="no-camera-message">
+                        {isConnected ? '카메라 대기 중...' : '연결 중...'}
+                      </span>
+                    )}
+                  </div>
+                  <div className="camera-preview">
+                    {activeSubscriber ? (
+                      <CameraCard
+                        name={activeSubscriber.name}
+                        status={isConnected ? '정상 작동 중' : '연결 중'}
+                        isOnline={isConnected}
+                      >
+                        <VideoElement streamManager={activeSubscriber.streamManager} />
+                      </CameraCard>
+                    ) : (
+                      <div className="no-camera-preview">
+                        {isConnected ? '카메라를 선택해주세요' : '연결 중...'}
+                      </div>
+                    )}
+                  </div>
+                </section>
+
+                {/* 카메라 이름 변경 모달 */}
+                <CameraNameEditModal
+                  isOpen={isModalOpen}
+                  onClose={() => setIsModalOpen(false)}
+                  currentName={
+                    subscribers.find(
+                      (sub) => sub.streamManager.stream.streamId === editingStreamId
+                    )?.name || ''
+                  }
+                  onSave={handleSaveCameraName}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export default SettingsPage;

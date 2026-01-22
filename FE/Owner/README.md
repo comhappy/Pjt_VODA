@@ -82,3 +82,36 @@ src/
 - 고객과 음성 통화
 - 실종자 정보 조회/신고
 - AI 감시 설정
+
+
+## WebRTC 영상 스트리밍 구조
+
+### features/video-stream/ 구조
+```
+features/video-stream/
+  api/
+    useStreamToken.js     # 스트리밍 토큰 요청 API (TanStack Query)
+  lib/
+    openviduClient.js     # OpenVidu 연결 로직
+  model/
+    useStreamStore.js     # 연결 상태 관리 (Zustand)
+  hooks/
+    useVideoStream.js     # WebRTC 연결/해제 커스텀 훅
+  index.js                # public API
+```
+
+### 사용 예시
+```jsx
+// DashboardPage.jsx
+import { useVideoStream } from '@/features/video-stream';
+
+const { stream, isConnected } = useVideoStream(cameraId);
+
+<CameraCard name={camera.name} status={camera.status} isOnline={isConnected}>
+  <video ref={videoRef} autoPlay />
+</CameraCard>
+```
+
+### 역할 분리
+- `shared/ui/CameraCard` - UI만 담당 (children으로 video 요소 받음)
+- `features/video-stream` - WebRTC 비즈니스 로직 담당

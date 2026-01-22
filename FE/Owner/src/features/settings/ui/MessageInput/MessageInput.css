@@ -1,0 +1,32 @@
+.message-input {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.message-input-label {
+  min-width: 80px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+}
+
+.message-input-field {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #333;
+  background-color: #fff;
+  transition: border-color 0.15s ease;
+}
+
+.message-input-field:focus {
+  outline: none;
+  border-color: #6366f1;
+}
+
+.message-input-field::placeholder {
+  color: #999;
+}

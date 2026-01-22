@@ -1,0 +1,120 @@
+import { useEffect, useRef, useState } from 'react';
+import { useVideoPublish, usePublishStore, getAvailableCameras } from '@/features/video-publish';
+import styles from './DevPublisherPage.module.css';
+
+function CameraPanel({ cameraId, sessionId }) {
+  const videoRef = useRef(null);
+  const [devices, setDevices] = useState([]);
+  const [selectedDevice, setSelectedDevice] = useState('');
+
+  const {
+    publisher,
+    isConnected,
+    error,
+    cameraName,
+    initCamera,
+    startPublish,
+    stopPublish,
+    updateCameraName,
+  } = useVideoPublish(cameraId, sessionId);
+
+  useEffect(() => {
+    getAvailableCameras().then(setDevices);
+  }, []);
+
+  useEffect(() => {
+    if (publisher && videoRef.current) {
+      publisher.addVideoElement(videoRef.current);
+    }
+  }, [publisher]);
+
+  const handleInitCamera = () => {
+    initCamera(selectedDevice || undefined);
+  };
+
+  return (
+    <div className={styles.cameraPanel}>
+      <h3>{cameraId}</h3>
+
+      <div className={styles.videoContainer}>
+        <video ref={videoRef} autoPlay playsInline muted />
+        {!publisher && <div className={styles.placeholder}>카메라 미리보기</div>}
+      </div>
+
+      <div className={styles.controls}>
+        <input
+          type="text"
+          value={cameraName}
+          onChange={(e) => updateCameraName(e.target.value)}
+          placeholder="카메라 이름"
+          className={styles.nameInput}
+        />
+
+        <select
+          value={selectedDevice}
+          onChange={(e) => setSelectedDevice(e.target.value)}
+          className={styles.deviceSelect}
+          disabled={!!publisher}
+        >
+          <option value="">기본 카메라</option>
+          {devices.map((device) => (
+            <option key={device.deviceId} value={device.deviceId}>
+              {device.label || `카메라 ${device.deviceId.slice(0, 8)}`}
+            </option>
+          ))}
+        </select>
+
+        <div className={styles.buttons}>
+          <button onClick={handleInitCamera} disabled={!!publisher}>
+            카메라 시작
+          </button>
+          <button onClick={startPublish} disabled={!publisher || isConnected}>
+            송출 시작
+          </button>
+          <button onClick={stopPublish} disabled={!isConnected}>
+            송출 중지
+          </button>
+        </div>
+      </div>
+
+      <div className={styles.status}>
+        상태: {isConnected ? '송출 중' : publisher ? '대기 중' : '초기화 필요'}
+      </div>
+
+      {error && <div className={styles.error}>{error}</div>}
+    </div>
+  );
+}
+
+function DevPublisherPage() {
+  const [sessionId, setSessionId] = useState('store_105');
+  const { loadCameraNames } = usePublishStore();
+
+  useEffect(() => {
+    loadCameraNames();
+  }, []);
+
+  return (
+    <div className={styles.page}>
+      <h1>영상 송출 (개발자용)</h1>
+
+      <div className={styles.sessionConfig}>
+        <label>
+          세션 ID:
+          <input
+            type="text"
+            value={sessionId}
+            onChange={(e) => setSessionId(e.target.value)}
+          />
+        </label>
+      </div>
+
+      <div className={styles.cameraPanels}>
+        <CameraPanel cameraId="camera1" sessionId={sessionId} />
+        <CameraPanel cameraId="camera2" sessionId={sessionId} />
+      </div>
+    </div>
+  );
+}
+
+export default DevPublisherPage;

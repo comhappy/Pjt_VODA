@@ -15,6 +15,7 @@ src/
 │   └── index.jsx
 │
 ├── pages/                        # 페이지 컴포넌트
+|   |-- kiosk-main/               # 키오스크 메인화면
 │   ├── communication/            # 51_소통화면
 │   ├── product-scan/             # 52_물건조회화면
 │   └── product-mismatch/         # 53_물건불일치
