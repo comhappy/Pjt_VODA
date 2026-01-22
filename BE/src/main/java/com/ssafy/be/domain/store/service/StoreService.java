@@ -4,6 +4,7 @@ import com.ssafy.be.domain.auth.exception.UserNotFoundException;
 import com.ssafy.be.domain.store.dto.request.StoreCreateRequest;
 import com.ssafy.be.domain.store.dto.request.StoreSettingUpdateRequest;
 import com.ssafy.be.domain.store.dto.response.StoreCreateResponse;
+import com.ssafy.be.domain.store.dto.response.StoreDeleteResponse;
 import com.ssafy.be.domain.store.dto.response.StoreSettingDetailResponse;
 import com.ssafy.be.domain.store.dto.response.StoreSummaryResponse;
 import com.ssafy.be.domain.store.entity.Store;
@@ -135,5 +136,22 @@ public class StoreService {
         .storeId(savedStore.getStoreId())
         .name(savedStore.getName())
         .build();
+  }
+
+  @Transactional
+  public StoreDeleteResponse deleteStore(Long userId, Long storeId) {
+    // 1. 점포 존재 여부 확인
+    Store store = storeRepository.findById(storeId)
+        .orElseThrow(() -> new StoreNotFoundException());
+
+    // 2. 권한 검증 (본인의 점포인지 확인)
+    if (!store.getUser().getUserId().equals(userId)) {
+      throw new StoreAccessDeniedException();
+    }
+
+    // 3. Sofe Delete
+    store.delete();
+
+    return new StoreDeleteResponse(storeId);
   }
 }

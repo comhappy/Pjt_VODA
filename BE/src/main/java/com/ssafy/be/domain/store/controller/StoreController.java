@@ -3,6 +3,7 @@ package com.ssafy.be.domain.store.controller;
 import com.ssafy.be.domain.store.dto.request.StoreCreateRequest;
 import com.ssafy.be.domain.store.dto.request.StoreSettingUpdateRequest;
 import com.ssafy.be.domain.store.dto.response.StoreCreateResponse;
+import com.ssafy.be.domain.store.dto.response.StoreDeleteResponse;
 import com.ssafy.be.domain.store.dto.response.StoreSettingDetailResponse;
 import com.ssafy.be.domain.store.dto.response.StoreSummaryResponse;
 import com.ssafy.be.domain.store.service.StoreService;
@@ -13,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -75,6 +77,20 @@ public class StoreController {
     return ResTemplate.success(
         HttpStatus.CREATED,
         "점포가 성공적으로 등록되었습니다.",
+        response
+    );
+  }
+
+  @DeleteMapping("/{storeId}")
+  public ResTemplate<StoreDeleteResponse> deleteStore(
+      @PathVariable Long storeId,
+      Principal principal
+  ) {
+    Long userId = Long.parseLong(principal.getName());
+    StoreDeleteResponse response = storeService.deleteStore(userId, storeId);
+    return ResTemplate.success(
+        HttpStatus.OK,
+        "점포 삭제가 완료되었습니다.", //
         response
     );
   }
