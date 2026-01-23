@@ -31,15 +31,16 @@ services:
         condition: service_started
         required: false
     environment:
-      - APP_PROFILE=${APP_PROFILE:-local}
-      - CONTEXT_PATH=${CONTEXT_PATH:-/}
-      - DB_URL=jdbc:postgresql://${RDS_HOSTNAME}:5432/${POSTGRES_DB}
-      - DB_USER=${RDS_USERNAME}
-      - DB_PASSWORD=${RDS_PASSWORD}
+      - APP_PROFILE=${APP_PROFILE}
+      - CONTEXT_PATH=${CONTEXT_PATH}
       - DDL_AUTO=${DDL_AUTO}
-      - JWT_SECRET=${JWT_SECRET}
+      - RDS_HOSTNAME=${RDS_HOSTNAME}
+      - POSTGRES_DB=${POSTGRES_DB}
+      - RDS_USERNAME=${RDS_USERNAME}
+      - RDS_PASSWORD=${RDS_PASSWORD}
       - OPENVIDU_URL=${OPENVIDU_URL}
       - OPENVIDU_SECRET=${OPENVIDU_SECRET}
+      - JWT_SECRET=${JWT_SECRET}
 
   # ================================
   # 3. 프론트엔드 - 키오스크 (React)
