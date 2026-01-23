@@ -4,6 +4,8 @@ import com.ssafy.be.domain.store.entity.Store;
 import com.ssafy.be.domain.video.entity.Video;
 import com.ssafy.be.global.common.entity.BaseEntity;
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -43,4 +45,7 @@ public class Event extends BaseEntity {
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "video_id", nullable = false)
   private Video video;
+
+  @OneToMany(mappedBy = "event", cascade = CascadeType.ALL)
+  private List<AiDetectionItem> aiDetectionItems = new ArrayList<>();
 }

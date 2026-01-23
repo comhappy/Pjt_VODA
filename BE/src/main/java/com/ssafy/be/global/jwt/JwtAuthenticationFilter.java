@@ -37,11 +37,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     // 2. 토큰 유효성 검사
     if (StringUtils.hasText(token) && jwtTokenProvider.validateToken(token)) {
-      String email = jwtTokenProvider.getEmail(token);
+      Long userId = jwtTokenProvider.getUserId(token);
 
       // 3. 인증 객체 생성 (현재는 Role 개념이 없으므로 빈 리스트)
       UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-          email, null, Collections.emptyList());
+          userId, null, Collections.emptyList());
 
       authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 

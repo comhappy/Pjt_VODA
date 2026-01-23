@@ -29,3 +29,15 @@ export const formatTime = (datetime) => {
     hour12: false,
   })
 }
+
+/**
+ * Date 객체를 API용 포맷으로 변환 (YYYY-MM-DD)
+ */
+export const formatDateToApi = (date) => {
+  if (!date) return null
+  const d = typeof date === 'string' ? new Date(date) : date
+  const year = d.getFullYear()
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}

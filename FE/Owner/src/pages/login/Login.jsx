@@ -14,6 +14,7 @@ const Login = () => {
   const [apiError, setApiError] = useState('');
 
   const [showPassword, setShowPassword] = useState(false);
+  const [keepLogin, setKeepLogin] = useState(false);
   const navigate = useNavigate(); // 페이지 이동 훅
 
   // 로그인 API 훅
@@ -59,6 +60,8 @@ const Login = () => {
           onSuccess: (response) => {
             // 로그인 성공 시 토큰과 사용자 정보 저장
             setAuth(response.data);
+            // 로그인 유지 설정 저장
+            localStorage.setItem('keepLogin', keepLogin.toString());
             navigate("/dashboard");
           },
           onError: (error) => {
@@ -157,7 +160,12 @@ const Login = () => {
 
             {/* 체크박스 */}
             <div className="checkbox-group">
-              <input type="checkbox" id="keep-login" />
+              <input
+                type="checkbox"
+                id="keep-login"
+                checked={keepLogin}
+                onChange={(e) => setKeepLogin(e.target.checked)}
+              />
               <label htmlFor="keep-login">로그인 유지</label>
             </div>
 

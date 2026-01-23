@@ -2,20 +2,20 @@ import api from '@/shared/api/client'
 
 /**
  * 사건 유형별 통계 조회
- * GET /stores/{storeId}/events/stats
+ * GET /events/stores/{storeId}/stats
  */
 export const getEventStats = async (storeId, { startDate, endDate } = {}) => {
   const params = {}
   if (startDate) params.startDate = startDate
   if (endDate) params.endDate = endDate
 
-  const response = await api.get(`/stores/${storeId}/events/stats`, { params })
+  const response = await api.get(`/events/stores/${storeId}/stats`, { params })
   return response.data.data
 }
 
 /**
  * 사건 타임라인/기록 조회
- * GET /stores/{storeId}/events
+ * GET /events/stores/{storeId}
  */
 export const getEventList = async (storeId, { type, startDate, endDate, lastEventId, size = 10 } = {}) => {
   const params = { size }
@@ -24,6 +24,6 @@ export const getEventList = async (storeId, { type, startDate, endDate, lastEven
   if (endDate) params.endDate = endDate
   if (lastEventId) params.lastEventId = lastEventId
 
-  const response = await api.get(`/stores/${storeId}/events`, { params })
+  const response = await api.get(`/events/stores/${storeId}`, { params })
   return response.data.data
 }
