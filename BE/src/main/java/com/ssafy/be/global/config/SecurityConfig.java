@@ -65,8 +65,13 @@ public class SecurityConfig {
     // 프론트엔드 도메인 허용
     // TODO: vercel 배포시 추가로 해당 주소도 CORS 허용
 
-    configuration.setAllowedOrigins(Arrays.asList("http://localhost:3000", "http://localhost:3001", "https://vodaa.shop",
-        "https://www.vodaa.shop", "https://ov.vodaa.shop"));
+    configuration.setAllowedOrigins(Arrays.asList("http://localhost:3000",
+        "http://localhost:3001",
+        "https://vodaa.shop",
+        "https://www.vodaa.shop",
+        "https://ov.vodaa.shop",
+        "https://owner.vodaa.shop",
+        "https://kiosk.vodaa.shop"));
     configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
     configuration.setAllowedHeaders(Arrays.asList("*"));
     configuration.setAllowCredentials(true);
