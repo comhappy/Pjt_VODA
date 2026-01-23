@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Eye, EyeOff, CheckCircle } from 'lucide-react';
-import './Signup.css';
+import './SignUp.css';
 import blue from '../../assets/blue.jpg';
 import { useSignup, useAuthStore, checkEmail } from '../../features/auth';
 
