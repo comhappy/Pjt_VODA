@@ -49,7 +49,10 @@ public class SecurityConfig {
         .authorizeHttpRequests(auth -> auth
             .requestMatchers(org.springframework.web.cors.CorsUtils::isPreFlightRequest).permitAll()
             .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
-            .requestMatchers("/auth/**","/ws/**", "/ws-stomp/**", "/sessions/**").permitAll()
+            .requestMatchers("/auth/**", "/api/auth/**",
+                "/ws/**", "/api/ws/**",
+                "/ws-stomp/**", "/api/ws-stomp/**",
+                "/sessions/**", "/api/sessions/**").permitAll()
             .anyRequest().authenticated()
         )
         // 4. JWT 필터를 UsernamePasswordAuthenticationFilter 앞에 배치
