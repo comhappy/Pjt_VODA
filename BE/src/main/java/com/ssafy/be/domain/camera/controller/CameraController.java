@@ -1,6 +1,7 @@
 package com.ssafy.be.domain.camera.controller;
 
 import com.ssafy.be.domain.camera.dto.request.CameraRegisterRequest;
+import com.ssafy.be.domain.camera.dto.request.CameraUpdateRequest;
 import com.ssafy.be.domain.camera.dto.response.CameraListResponse;
 import com.ssafy.be.domain.camera.service.CameraService;
 import com.ssafy.be.global.common.template.ResTemplate;
@@ -44,6 +45,35 @@ public class CameraController {
         HttpStatus.OK,
         "카메라 목록 조회가 완료되었습니다.",
         response
+    );
+  }
+
+  @PatchMapping("/{cameraId}")
+  public ResTemplate<Map<String, Long>> updateCameraName(
+      @AuthenticationPrincipal Long userId,
+      @PathVariable Long cameraId,
+      @RequestBody CameraUpdateRequest request) {
+
+    Long updatedCameraId = cameraService.updateCameraName(userId, cameraId, request);
+
+    return ResTemplate.success(
+        HttpStatus.OK,
+        "카메라 이름 수정이 완료되었습니다.",
+        Map.of("cameraId", updatedCameraId)
+    );
+  }
+
+  @DeleteMapping("/{cameraId}")
+  public ResTemplate<Map<String, Long>> deleteCamera(
+      @AuthenticationPrincipal Long userId,
+      @PathVariable Long cameraId) {
+
+    Long deletedCameraId = cameraService.deleteCamera(userId, cameraId);
+
+    return ResTemplate.success(
+        HttpStatus.OK,
+        "카메라 삭제가 완료되었습니다.",
+        Map.of("cameraId", deletedCameraId)
     );
   }
 }
