@@ -30,22 +30,28 @@ public class Camera extends BaseEntity {
   @Column(length = 255)
   private String url;
 
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false)
+  private CameraRole role;
+
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "store_id", nullable = false)
   private Store store;
 
   @Builder
-  private Camera(String cameraName, String url, Store store) {
+  private Camera(String cameraName, String url, CameraRole role, Store store) {
     this.cameraName = cameraName;
     this.url = url;
+    this.role = role;
     this.store = store;
   }
 
-  public static Camera of(Store store, String cameraName, String url) {
+  public static Camera of(Store store, String cameraName, String url, CameraRole role) {
     return Camera.builder()
         .store(store)
         .cameraName(cameraName)
         .url(url)
+        .role(role)
         .build();
   }
 
