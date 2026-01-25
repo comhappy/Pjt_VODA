@@ -1,9 +1,9 @@
 package com.ssafy.be.domain.event.service;
 
-import com.ssafy.be.domain.event.dto.request.EventSearchRequest;
+import com.ssafy.be.domain.event.dto.request.EventListRequest;
 import com.ssafy.be.domain.event.dto.request.EventStatsRequest;
 import com.ssafy.be.domain.event.dto.response.EventDetailResponse;
-import com.ssafy.be.domain.event.dto.response.EventSearchResponse;
+import com.ssafy.be.domain.event.dto.response.EventListResponse;
 import com.ssafy.be.domain.event.dto.response.EventStatsResponse;
 import com.ssafy.be.domain.event.dto.response.MismatchResponse;
 import com.ssafy.be.domain.event.entity.Event;
@@ -33,7 +33,7 @@ public class EventService {
   private final EventRepository eventRepository;
   private final StoreRepository storeRepository;
 
-  public EventSearchResponse getEvents(Long userId, Long storeId, EventSearchRequest request) {
+  public EventListResponse getEvents(Long userId, Long storeId, EventListRequest request) {
     LocalDateTime start = request.getStartDate() != null ? request.getStartDate().atStartOfDay() : LocalDateTime.of(2000, 1, 1, 0, 0);
     LocalDateTime end = request.getEndDate() != null ? request.getEndDate().atTime(23, 59, 59) : LocalDateTime.now();
     EventCategory category = request.getType();
@@ -51,7 +51,7 @@ public class EventService {
         .map(this::toDetailResponse)
         .collect(Collectors.toList());
 
-    return EventSearchResponse.builder()
+    return EventListResponse.builder()
         .hasNext(eventSlice.hasNext()) // Slice가 제공하는 hasNext() 사용
         .events(eventDtos)
         .build();
