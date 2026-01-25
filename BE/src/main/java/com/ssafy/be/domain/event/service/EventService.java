@@ -48,7 +48,7 @@ public class EventService {
 
     // 2. DTO 변환 및 Slice 메서드 활용
     List<EventDetailResponse> eventDtos = eventSlice.getContent().stream()
-        .map(this::toDetailResponse)
+        .map(EventDetailResponse::of)
         .collect(Collectors.toList());
 
     return EventListResponse.builder()
@@ -87,7 +87,7 @@ public class EventService {
         ))
         .collect(Collectors.toList());
 
-    // 6. 전체 개수 계산 및 반환 [cite: 157]
+    // 6. 전체 개수 계산 및 반환
     int totalCount = stats.stream().mapToInt(s -> s.getCount().intValue()).sum();
 
     return EventStatsResponse.builder()
@@ -96,17 +96,17 @@ public class EventService {
         .build();
   }
 
-  // 1. 사건 상세 조회 [cite: 115]
+  // 1. 사건 상세 조회
   public EventDetailResponse getEventDetail(Long userId, Long eventId) {
     Event event = eventRepository.findEventWithVideoAndStore(eventId)
-        .orElseThrow(() -> new EventNotFoundException()); // 404 [cite: 183-184]
+        .orElseThrow(() -> new EventNotFoundException()); // 404
 
-    // 본인 점포의 사건인지 권한 확인 [cite: 178]
+    // 본인 점포의 사건인지 권한 확인
     if (!event.getStore().getUser().getUserId().equals(userId)) {
       throw new StoreAccessDeniedException(); // 403
     }
 
-    return toDetailResponse(event);
+    return EventDetailResponse.of(event);
   }
 
   public MismatchResponse getMismatchResults(Long userId, Long eventId) {
@@ -132,23 +132,6 @@ public class EventService {
 
     return MismatchResponse.builder()
         .items(itemDtos)
-        .build();
-  }
-
-  private EventDetailResponse toDetailResponse(Event e) {
-    return EventDetailResponse.builder()
-        .eventId(e.getEventId())
-        .category(e.getCategory().name())
-        .aiMessage(e.getAiMessage())
-        .aiScore(e.getAiScore())
-        .createdAt(e.getCreatedAt())
-        .videoStartDateTime(e.getVideo().getStartDateTime())
-        .videoId(e.getVideo().getVideoId())
-        .videoUrl(e.getVideo().getVideoUrl())
-        .duration(e.getVideo().getDuration())
-        .startOffset(e.getStartOffset())
-        .endOffset(e.getEndOffset())
-        .thumbnailUrl(e.getThumbnailUrl())
         .build();
   }
 }
