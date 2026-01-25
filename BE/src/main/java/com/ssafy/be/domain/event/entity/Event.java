@@ -9,11 +9,15 @@ import java.util.List;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 
 @Entity
 @Table(name = "events")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@SQLDelete(sql = "UPDATE events SET is_deleted = true WHERE event_id = ?")
+@SQLRestriction("is_deleted = false")
 public class Event extends BaseEntity {
 
   @Id

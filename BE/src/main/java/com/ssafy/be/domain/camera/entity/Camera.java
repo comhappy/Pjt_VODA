@@ -30,9 +30,6 @@ public class Camera extends BaseEntity {
   @Column(length = 255)
   private String url;
 
-  @Column(nullable = false)
-  private boolean isDeleted = false;
-
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "store_id", nullable = false)
   private Store store;
@@ -42,7 +39,6 @@ public class Camera extends BaseEntity {
     this.cameraName = cameraName;
     this.url = url;
     this.store = store;
-    this.isDeleted = false;
   }
 
   public static Camera of(Store store, String cameraName, String url) {

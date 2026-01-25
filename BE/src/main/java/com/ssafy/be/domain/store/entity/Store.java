@@ -10,6 +10,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalTime;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 import org.springframework.cglib.core.Local;
 
 @Builder
@@ -18,6 +20,8 @@ import org.springframework.cglib.core.Local;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
+@SQLDelete(sql = "UPDATE stores SET is_deleted = true WHERE store_id = ?")
+@SQLRestriction("is_deleted = false")
 public class Store extends BaseEntity {
 
   @Id
@@ -54,9 +58,6 @@ public class Store extends BaseEntity {
 
   private LocalTime callStartTime;
   private LocalTime callEndTime;
-
-  @Column(nullable = false)
-  private boolean isDeleted = false;
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "user_id", nullable = false)
@@ -99,9 +100,5 @@ public class Store extends BaseEntity {
 
   public void updateCallEndTime(LocalTime time) {
     this.callEndTime = time;
-  }
-
-  public void delete() {
-    this.isDeleted = true;
   }
 }
