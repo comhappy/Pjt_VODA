@@ -1,169 +1,208 @@
+"""
+OpenVidu 세션 연결 및 영상 수신 라우터
+
+이 모듈은 OpenVidu 세션에 연결하여 실시간 영상 스트림을 수신하고,
+AI 분석 파이프라인에 프레임을 전달합니다.
+
+프레임 처리 흐름:
+1. OpenVidu에서 프레임 수신 (30fps)
+2. FrameSampler가 N프레임마다 1개 추출 (기본: 1fps)
+3. 전처리 (리사이즈, RGB 변환)
+4. AI Detector 콜백 호출 (AI 담당자가 구현)
+5. 이상 감지 시 Alert Service로 전달
+"""
+
 import asyncio
-import json
+from typing import Optional
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-from aiortc import RTCPeerConnection, RTCSessionDescription
-from aiortc.contrib.media import MediaRelay
-import httpx
+
 from app.services.openvidu_service import get_openvidu_token
+from app.services.openvidu_client import OpenViduClient
+from app.services.frame_sampler import get_sampler, FrameSampler, SampledFrame
 
 router = APIRouter()
-relay = MediaRelay()
 
-# 활성 연결 저장
-active_connections = {}
+# 활성 연결 저장 (session_id -> OpenViduClient)
+active_clients: dict[str, OpenViduClient] = {}
+
+
+async def frame_callback(frame, session_id: str, stream_id: str, frame_count: int):
+    """
+    OpenVidu에서 프레임 수신 시 호출되는 콜백
+
+    이 함수는 모든 프레임에 대해 호출되며, FrameSampler를 통해
+    N프레임마다 샘플링하여 AI 파이프라인으로 전달합니다.
+    """
+    sampler = get_sampler()
+    await sampler.process_frame(frame, session_id, stream_id, frame_count)
+
+
+def register_detector(callback):
+    """
+    AI 탐지 콜백 등록 (AI 담당자용 인터페이스)
+
+    AI 담당자가 detector.py에서 이 함수를 호출하여
+    탐지 로직을 등록합니다.
+
+    Example:
+        from app.api.openvidu_router import register_detector
+
+        async def my_detector(sampled_frame: SampledFrame):
+            # YOLO 탐지 로직
+            results = model(sampled_frame.image)
+            if is_abnormal(results):
+                await send_alert(...)
+
+        register_detector(my_detector)
+    """
+    sampler = get_sampler()
+    sampler.register_callback(callback)
+    print(f"[OpenViduRouter] AI 탐지기 등록됨: {callback.__name__}")
+
 
 class JoinSessionRequest(BaseModel):
     session_id: str
 
-@router.post("/join-session")
+
+class JoinSessionResponse(BaseModel):
+    status: str
+    message: str
+    session_id: str
+    active_streams: list[str] = []
+
+
+@router.post("/join-session", response_model=JoinSessionResponse)
 async def join_openvidu_session(request: JoinSessionRequest):
     """
-    OpenVidu 세션에 SUBSCRIBER로 참가해서 비디오 스트림을 받아옵니다.
+    OpenVidu 세션에 연결하여 비디오 스트림을 수신합니다.
+
+    이 엔드포인트는:
+    1. 백엔드 API를 통해 OpenVidu 토큰을 발급받습니다.
+    2. OpenVidu WebSocket 시그널링으로 세션에 참가합니다.
+    3. 세션 내 모든 퍼블리셔의 스트림을 자동으로 구독합니다.
+    4. 수신된 프레임은 등록된 콜백으로 전달됩니다.
     """
     session_id = request.session_id
 
-    print("\n" + "="*60)
-    print(f"🔵 [OpenVidu 연결 시작] 세션 ID: {session_id}")
-    print("="*60)
+    # 이미 연결된 세션인지 확인
+    if session_id in active_clients:
+        client = active_clients[session_id]
+        if client.connected:
+            return JoinSessionResponse(
+                status="already_connected",
+                message=f"세션 {session_id}에 이미 연결되어 있습니다",
+                session_id=session_id,
+                active_streams=client.get_active_streams()
+            )
+        else:
+            # 연결이 끊어진 경우 정리
+            await client.disconnect()
+            del active_clients[session_id]
 
-    # 1. OpenVidu 토큰 발급
-    print("📝 [Step 1] OpenVidu 토큰 발급 중...")
+    print(f"\n{'='*60}")
+    print(f"[OpenVidu] 세션 연결 시작: {session_id}")
+    print(f"{'='*60}")
+
+    # 1. 토큰 발급
+    print("[OpenVidu] Step 1: 토큰 발급 중...")
     token = await get_openvidu_token(session_id)
 
     if not token:
-        print("❌ [실패] 토큰 발급 실패")
-        raise HTTPException(status_code=404, detail=f"세션 {session_id}을 찾을 수 없거나 토큰 발급 실패")
+        print("[OpenVidu] 토큰 발급 실패")
+        raise HTTPException(
+            status_code=404,
+            detail=f"세션 {session_id}을 찾을 수 없거나 토큰 발급에 실패했습니다"
+        )
 
-    print(f"✅ [Step 1 완료] 토큰 발급 성공")
-    print(f"🎫 토큰: {token[:30]}...")
+    print(f"[OpenVidu] 토큰 발급 성공: {token[:50]}...")
 
-    # 2. RTCPeerConnection 생성
-    print("\n🔗 [Step 2] WebRTC PeerConnection 생성 중...")
+    # 2. OpenVidu 클라이언트 생성 및 연결
+    print("[OpenVidu] Step 2: WebSocket 연결 중...")
 
-    try:
-        pc = RTCPeerConnection()
+    client = OpenViduClient(
+        session_id=session_id,
+        token=token,
+        on_frame_callback=frame_callback
+    )
 
-        # 연결 상태 모니터링
-        @pc.on("connectionstatechange")
-        async def on_connectionstatechange():
-            print(f"📊 [연결 상태 변경] {pc.connectionState}")
+    success = await client.connect()
 
-            if pc.connectionState == "connected":
-                print("\n" + "🎉"*15)
-                print("🎉 [성공] OpenVidu 세션에 성공적으로 연결되었습니다!")
-                print(f"🎉 세션 ID: {session_id}")
-                print("🎉 이제 비디오 스트림을 수신할 준비가 완료되었습니다.")
-                print("🎉"*15 + "\n")
+    if not success:
+        print("[OpenVidu] WebSocket 연결 실패")
+        raise HTTPException(
+            status_code=500,
+            detail="OpenVidu 세션 연결에 실패했습니다"
+        )
 
-            elif pc.connectionState == "failed":
-                print("\n" + "❌"*15)
-                print(f"❌ [연결 실패] OpenVidu 세션 연결 실패")
-                print(f"❌ 세션 ID: {session_id}")
-                print("❌"*15 + "\n")
-                if session_id in active_connections:
-                    del active_connections[session_id]
+    # 클라이언트 저장
+    active_clients[session_id] = client
 
-        # ICE 연결 상태 모니터링
-        @pc.on("iceconnectionstatechange")
-        async def on_iceconnectionstatechange():
-            print(f"🧊 [ICE 상태] {pc.iceConnectionState}")
+    print(f"[OpenVidu] 세션 연결 완료: {session_id}")
+    print(f"[OpenVidu] 활성 스트림: {client.get_active_streams()}")
 
-        # 비디오 트랙 수신
-        @pc.on("track")
-        async def on_track(track):
-            print(f"\n📹 [트랙 수신] 종류: {track.kind}")
+    return JoinSessionResponse(
+        status="success",
+        message=f"세션 {session_id}에 연결되었습니다",
+        session_id=session_id,
+        active_streams=client.get_active_streams()
+    )
 
-            if track.kind == "video":
-                print("🎥 [비디오 스트림 수신 시작]")
-                print("🎥 OpenVidu 세션에서 비디오 데이터를 받고 있습니다!")
-
-                # 프레임 수신 카운터
-                frame_count = 0
-
-                async def process_frames():
-                    nonlocal frame_count
-                    try:
-                        while True:
-                            frame = await track.recv()
-                            frame_count += 1
-
-                            # 30프레임마다 로그 출력
-                            if frame_count % 30 == 0:
-                                print(f"📦 [프레임 수신] {frame_count}번째 프레임 처리 중...")
-                                print(f"   크기: {frame.width}x{frame.height}")
-
-                            # TODO: 여기서 AI 분석 수행
-                            # - YOLO 객체 탐지
-                            # - 상품 인식
-                            # - 이상 행동 감지
-
-                    except Exception as e:
-                        print(f"⚠️ [트랙 처리 종료] {e}")
-
-                # 백그라운드에서 프레임 처리
-                asyncio.create_task(process_frames())
-
-        # 4. Offer 생성 (RECVONLY - 수신만)
-        print("\n📤 [Step 4] SDP Offer 생성 중...")
-
-        # transceiver 추가 (수신 전용)
-        pc.addTransceiver("video", direction="recvonly")
-        pc.addTransceiver("audio", direction="recvonly")
-
-        offer = await pc.createOffer()
-        await pc.setLocalDescription(offer)
-
-        print("✅ [Step 4 완료] SDP Offer 생성 완료")
-
-        # 5. OpenVidu 서버로 SDP 전송 및 Answer 수신
-        print("\n🔄 [Step 5] OpenVidu 서버와 SDP 교환 중...")
-
-        # OpenVidu의 특수한 시그널링 프로토콜 사용
-        # 실제로는 WebSocket을 통해 시그널링해야 하지만,
-        # 간단한 테스트를 위해 REST API 사용을 시도
-
-        # 연결 저장
-        active_connections[session_id] = {
-            "pc": pc,
-            "token": token,
-            "session_id": session_id
-        }
-
-        print("\n✅ [완료] OpenVidu 세션 참가 프로세스 시작됨")
-        print(f"📌 활성 연결 수: {len(active_connections)}")
-
-        return {
-            "status": "success",
-            "message": f"세션 {session_id}에 참가 시작",
-            "session_id": session_id,
-            "token": token
-        }
-
-    except Exception as e:
-        print(f"\n❌ [오류 발생] {str(e)}")
-        import traceback
-        traceback.print_exc()
-        raise HTTPException(status_code=500, detail=str(e))
-
-@router.get("/active-sessions")
-async def get_active_sessions():
-    """현재 연결된 세션 목록 조회"""
-    return {
-        "active_sessions": list(active_connections.keys()),
-        "count": len(active_connections)
-    }
 
 @router.post("/leave-session/{session_id}")
 async def leave_session(session_id: str):
-    """세션 연결 종료"""
-    if session_id in active_connections:
-        pc = active_connections[session_id]["pc"]
-        await pc.close()
-        del active_connections[session_id]
+    """세션 연결을 종료합니다."""
+    if session_id not in active_clients:
+        raise HTTPException(
+            status_code=404,
+            detail=f"세션 {session_id}을 찾을 수 없습니다"
+        )
 
-        print(f"🔴 [세션 종료] {session_id}")
+    client = active_clients[session_id]
+    await client.disconnect()
+    del active_clients[session_id]
 
-        return {"status": "success", "message": f"세션 {session_id} 연결 종료"}
-    else:
-        raise HTTPException(status_code=404, detail="세션을 찾을 수 없음")
+    print(f"[OpenVidu] 세션 종료: {session_id}")
+
+    return {
+        "status": "success",
+        "message": f"세션 {session_id} 연결이 종료되었습니다"
+    }
+
+
+@router.get("/active-sessions")
+async def get_active_sessions():
+    """현재 연결된 세션 목록을 조회합니다."""
+    sessions = []
+
+    for session_id, client in active_clients.items():
+        sessions.append({
+            "session_id": session_id,
+            "connected": client.connected,
+            "active_streams": client.get_active_streams(),
+            "participant_count": len(client.participants)
+        })
+
+    return {
+        "count": len(sessions),
+        "sessions": sessions
+    }
+
+
+@router.get("/session/{session_id}/streams")
+async def get_session_streams(session_id: str):
+    """특정 세션의 스트림 목록을 조회합니다."""
+    if session_id not in active_clients:
+        raise HTTPException(
+            status_code=404,
+            detail=f"세션 {session_id}을 찾을 수 없습니다"
+        )
+
+    client = active_clients[session_id]
+
+    return {
+        "session_id": session_id,
+        "connected": client.connected,
+        "streams": client.get_active_streams(),
+        "participants": list(client.participants.keys())
+    }
