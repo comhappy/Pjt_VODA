@@ -3,6 +3,7 @@ package com.ssafy.be.domain.store.entity;
 import com.ssafy.be.domain.user.entity.User;
 import com.ssafy.be.global.common.entity.BaseEntity;
 import jakarta.persistence.*;
+import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -27,6 +28,10 @@ public class Store extends BaseEntity {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long storeId;
+
+  @Column(nullable = false, unique = true)
+  @Builder.Default
+  private String sessionId = UUID.randomUUID().toString();
 
   @Column(nullable = false, length = 50)
   private String name;
